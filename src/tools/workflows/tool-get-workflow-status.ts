@@ -2,7 +2,7 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
 import { discoverWorkflowType } from '@/tools/workflows/workflow-helper.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
 import * as path from 'path';
 
 /**

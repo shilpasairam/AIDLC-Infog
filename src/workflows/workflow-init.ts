@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-import { generateWorkflowState } from '@/workflows/templates/template-registry.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
+import { generateWorkflowState } from '@/workflows/templates/workflow-factory-registry.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
 
 export type WorkflowType = 'ac-refinement';
 

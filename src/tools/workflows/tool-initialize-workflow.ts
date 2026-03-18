@@ -1,7 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { getAvailableWorkflowTypes } from '@/workflows/workflow-constants.js';
+import { getAvailableWorkflowTypes } from '@/workflows/types/workflow-types.js';
 
 /**
  * Tool: initialize_workflow

@@ -1,17 +1,12 @@
 import { WorkflowState } from '@/workflows/workflow-executor.js';
-import { WORKFLOW_TYPES } from '@/workflows/workflow-constants.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
-
-export interface TemplateContext {
-  jiraId: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { WORKFLOW_TYPES } from '@/workflows/types/workflow-types.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
+import { WorkflowFactoryContext } from '@/workflows/types/workflow-factory-context.js';
 
 /**
- * Generate the Acceptance Criteria Refinement workflow template
+ * Factory function to create an Acceptance Criteria Refinement workflow state
  */
-export function generateAcRefinementTemplate(context: TemplateContext): WorkflowState {
+export function createAcRefinementWorkflow(context: WorkflowFactoryContext): WorkflowState {
   const { jiraId, createdAt, updatedAt } = context;
   const workflowType = WORKFLOW_TYPES.AC_REFINEMENT;
   const workflowId = `${jiraId.toLowerCase()}-${workflowType}`;
