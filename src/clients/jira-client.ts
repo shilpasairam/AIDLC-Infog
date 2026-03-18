@@ -78,7 +78,20 @@ export class JiraClient {
       });
       return response.data;
     } catch (error: any) {
-      throw new Error(`Failed to fetch ticket ${ticketKey}: ${error.message}`);
+      // Provide detailed error information
+      const statusCode = error.response?.status;
+      const statusText = error.response?.statusText;
+      const errorData = error.response?.data;
+
+      let errorMessage = `Failed to fetch ticket ${ticketKey}: ${error.message}`;
+      if (statusCode) {
+        errorMessage += ` (HTTP ${statusCode}${statusText ? ' ' + statusText : ''})`;
+      }
+      if (errorData) {
+        errorMessage += `\nResponse: ${JSON.stringify(errorData, null, 2)}`;
+      }
+
+      throw new Error(errorMessage);
     }
   }
 

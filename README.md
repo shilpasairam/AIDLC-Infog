@@ -34,6 +34,7 @@ cp .env.example .env
 JIRA_BASE_URL=https://your-domain.atlassian.net
 JIRA_EMAIL=your-email@example.com
 JIRA_API_TOKEN=your-api-token
+WORKSPACE_ROOT=C:\Repos\subin-poc-mcp
 MAX_RECURSION_DEPTH=10
 ```
 
@@ -83,6 +84,7 @@ In Augment Settings → MCP section → **Import from JSON**, paste:
         "JIRA_BASE_URL": "https://your-company.atlassian.net",
         "JIRA_EMAIL": "your.email@company.com",
         "JIRA_API_TOKEN": "your_token_here",
+        "WORKSPACE_ROOT": "C:\\full\\path\\to\\subin-poc-mcp",
         "MAX_RECURSION_DEPTH": "10"
       }
     }
@@ -187,6 +189,7 @@ npm start
 - `JIRA_BASE_URL`: Your Jira instance URL (e.g., https://company.atlassian.net)
 - `JIRA_EMAIL`: Your Jira account email
 - `JIRA_API_TOKEN`: Your Jira API token
+- `WORKSPACE_ROOT`: Absolute path to your workspace directory (required)
 - `MAX_RECURSION_DEPTH`: Maximum depth for recursive ticket extraction (default: 10)
 
 ## Architecture

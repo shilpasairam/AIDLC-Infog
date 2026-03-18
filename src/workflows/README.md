@@ -98,6 +98,29 @@ try {
 }
 ```
 
+### Error Handling
+
+**IMPORTANT**: When a workflow step fails, you MUST use `failStep()` to properly record the error and stop the workflow. Do NOT fall back to alternative tools or methods.
+
+```typescript
+const context = await executor.beginStep('1_extract_jira');
+
+try {
+  // Try to extract Jira data
+  const data = await jiraClient.extractTicketWithChildren('BAMC-8902');
+  await executor.saveStepOutput(context, data);
+  await executor.completeStep(context);
+} catch (error) {
+  // ✅ CORRECT: Mark step as failed and stop
+  await executor.failStep(context, error.message);
+
+  // ❌ WRONG: Do NOT try alternative methods
+  // const data = await alternativeJiraMethod(); // DON'T DO THIS
+}
+```
+
+The workflow will stop when a step fails, and the error will be recorded in `workflow-state.json`. Fix the underlying issue and retry the step to continue.
+
 ### Get Next Pending Step
 
 ```typescript

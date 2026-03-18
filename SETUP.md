@@ -42,6 +42,7 @@ Edit `.env`:
 JIRA_BASE_URL=https://your-company.atlassian.net
 JIRA_EMAIL=your.email@company.com
 JIRA_API_TOKEN=your_token_here
+WORKSPACE_ROOT=C:\Repos\subin-poc-mcp
 MAX_RECURSION_DEPTH=10
 ```
 
@@ -72,6 +73,7 @@ The server should start without errors. Press Ctrl+C to stop.
      - `JIRA_BASE_URL` = `https://your-company.atlassian.net`
      - `JIRA_EMAIL` = `your.email@company.com`
      - `JIRA_API_TOKEN` = `your_token_here`
+     - `WORKSPACE_ROOT` = `C:\Repos\subin-poc-mcp` (your workspace path)
      - `MAX_RECURSION_DEPTH` = `10`
 7. Click **Save**
 8. The server should now appear in your MCP servers list
@@ -92,6 +94,7 @@ The server should start without errors. Press Ctrl+C to stop.
         "JIRA_BASE_URL": "https://your-company.atlassian.net",
         "JIRA_EMAIL": "your.email@company.com",
         "JIRA_API_TOKEN": "your_token_here",
+        "WORKSPACE_ROOT": "C:\\Repos\\subin-poc-mcp",
         "MAX_RECURSION_DEPTH": "10"
       }
     }
