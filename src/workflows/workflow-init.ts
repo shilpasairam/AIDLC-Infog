@@ -147,6 +147,13 @@ export class WorkflowInitializer {
 
     if (state.steps[stepId]) {
       Object.assign(state.steps[stepId], updates);
+
+      // When resetting to pending, remove completed_at and error fields
+      if (updates.status === 'pending') {
+        delete state.steps[stepId].completed_at;
+        delete state.steps[stepId].error;
+      }
+
       state.updated_at = new Date().toISOString();
 
       // Update metadata

@@ -43,15 +43,15 @@ export const handler: ToolHandler = async (args, context) => {
         text: `Acceptance Criteria Refinement Workflow initialized successfully!\n\n` +
               `Jira Issue: ${jiraId}\n` +
               `Location: ${syncDir}\n\n` +
-              `This workflow will help you:\n` +
-              `- Extract and analyze acceptance criteria\n` +
-              `- Identify ambiguous or missing ACs\n` +
-              `- Generate improvement suggestions\n` +
-              `- Validate ACs against code implementation\n\n` +
+              `This workflow consists of 4 steps:\n` +
+              `1. Extract Jira Ticket Data - Pull complete ticket information from ${jiraId} and all children\n` +
+              `2. Extract and Format Acceptance Criteria - Parse ACs and convert to Given-When-Then format\n` +
+              `3. Merge with Existing Acceptance Criteria - Intelligently merge new ACs with existing ones (preserving manual edits, index numbers, dates, verification status)\n` +
+              `4. Publish Acceptance Criteria to Jira - Update the Jira ticket's Acceptance Criteria field with merged results in table format\n\n` +
               `Next steps:\n` +
               `1. Check the workflow state: ${syncDir}/workflow-state.json\n` +
               `2. Review the README: ${syncDir}/README.md\n` +
-              `3. Run step 1: Extract Jira data`,
+              `3. Run step 1: Extract Jira Ticket Data`,
       },
     ],
   };

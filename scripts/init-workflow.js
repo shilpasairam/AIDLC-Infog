@@ -32,15 +32,15 @@ try {
   console.log('\n✅ Acceptance Criteria Refinement Workflow initialized successfully!\n');
   console.log(`Jira Issue: ${jiraId}`);
   console.log(`Location: ${syncDir}\n`);
-  console.log('This workflow will help you:');
-  console.log('- Extract and analyze acceptance criteria');
-  console.log('- Identify ambiguous or missing ACs');
-  console.log('- Generate improvement suggestions');
-  console.log('- Validate ACs against code implementation\n');
+  console.log('This workflow consists of 4 steps:');
+  console.log(`1. Extract Jira Ticket Data - Pull complete ticket information from ${jiraId} and all children`);
+  console.log('2. Extract and Format Acceptance Criteria - Parse ACs and convert to Given-When-Then format');
+  console.log('3. Merge with Existing Acceptance Criteria - Intelligently merge new ACs with existing ones (preserving manual edits, index numbers, dates, verification status)');
+  console.log('4. Publish Acceptance Criteria to Jira - Update the Jira ticket\'s Acceptance Criteria field with merged results in table format\n');
   console.log('Next steps:');
   console.log(`1. Check the workflow state: ${syncDir}/workflow-state.json`);
   console.log(`2. Review the README: ${syncDir}/README.md`);
-  console.log('3. Run step 1: Extract Jira data');
+  console.log('3. Run step 1: Extract Jira Ticket Data');
 } catch (error) {
   console.error(`Error: ${error.message}`);
   process.exit(1);

@@ -234,22 +234,36 @@ export class JiraClient {
   /**
    * Update the Acceptance Criteria field for a Jira ticket in table format
    * @param ticketKey - The Jira ticket key (e.g., BAMC-8902)
-   * @param acceptanceCriteria - Array of acceptance criteria objects with criteria and source
+   * @param acceptanceCriteria - Array of acceptance criteria objects with criteria, source, dates, and verification status
    */
   async updateAcceptanceCriteria(
     ticketKey: string,
-    acceptanceCriteria: Array<{ criteria: string; source: string }>
+    acceptanceCriteria: Array<{
+      criteria: string;
+      source: string;
+      index?: number;
+      createdDate?: string;
+      updatedDate?: string;
+      verified?: boolean;
+    }>
   ): Promise<void> {
     try {
       // Create table rows from structured data
-      const tableRows = acceptanceCriteria.map((ac, index) => ({
+      // Use explicit index if provided (from merged criteria), otherwise use array index + 1
+      const tableRows = acceptanceCriteria.map((ac, arrayIndex) => ({
         cells: [
-          // Index column
-          [{ type: 'paragraph', content: [{ type: 'text', text: `${index + 1}` }] }],
+          // Index column - use explicit index if available, otherwise use array position
+          [{ type: 'paragraph', content: [{ type: 'text', text: `${ac.index !== undefined ? ac.index : arrayIndex + 1}` }] }],
           // Criteria column (Given-When-Then text)
           [{ type: 'paragraph', content: [{ type: 'text', text: ac.criteria }] }],
           // Source column
           [{ type: 'paragraph', content: [{ type: 'text', text: ac.source }] }],
+          // Created Date column
+          [{ type: 'paragraph', content: [{ type: 'text', text: ac.createdDate || new Date().toISOString().split('T')[0] }] }],
+          // Updated Date column
+          [{ type: 'paragraph', content: [{ type: 'text', text: ac.updatedDate || new Date().toISOString().split('T')[0] }] }],
+          // Verified column
+          [{ type: 'paragraph', content: [{ type: 'text', text: ac.verified ? 'Yes' : 'No' }] }],
         ],
       }));
 
@@ -280,6 +294,18 @@ export class JiraClient {
                   {
                     type: 'tableHeader',
                     content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Source', marks: [{ type: 'strong' }] }] }],
+                  },
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Created Date', marks: [{ type: 'strong' }] }] }],
+                  },
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Updated Date', marks: [{ type: 'strong' }] }] }],
+                  },
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Verified', marks: [{ type: 'strong' }] }] }],
                   },
                 ],
               },

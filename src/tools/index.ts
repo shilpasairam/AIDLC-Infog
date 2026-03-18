@@ -14,6 +14,7 @@ import { toolDefinition as completeWorkflowStep } from './workflows/tool-complet
 import { toolDefinition as failWorkflowStep } from './workflows/tool-fail-workflow-step.js';
 import { toolDefinition as getStepOutputPath } from './workflows/tool-get-step-output-path.js';
 import { toolDefinition as publishAcceptanceCriteria } from './workflows/tool-publish-acceptance-criteria.js';
+import { toolDefinition as mergeAcceptanceCriteria } from './workflows/tool-merge-acceptance-criteria.js';
 
 /**
  * All available tool definitions
@@ -31,6 +32,7 @@ const allToolDefinitions: ToolDefinition[] = [
   completeWorkflowStep,
   failWorkflowStep,
   getStepOutputPath,
+  mergeAcceptanceCriteria,
   publishAcceptanceCriteria,
 ];
 

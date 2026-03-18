@@ -28,7 +28,7 @@ export const tool: Tool = {
       },
       ac_file_path: {
         type: 'string',
-        description: 'Path to the acceptance criteria JSON file (relative to workflow directory)',
+        description: 'Path to the acceptance criteria JSON file (relative to workspace root)',
       },
     },
     required: ['jira_id', 'ac_file_path'],
@@ -55,11 +55,21 @@ export const handler: ToolHandler = async (args, context) => {
     const fileContent = fs.readFileSync(fullPath, 'utf-8');
     const acData = JSON.parse(fileContent);
 
-    if (!acData.acceptanceCriteria || !Array.isArray(acData.acceptanceCriteria)) {
-      throw new Error('Invalid acceptance criteria format. Expected { acceptanceCriteria: [...] }');
+    // Support both formats: { acceptanceCriteria: [...] } and { mergedCriteria: [...] }
+    let acceptanceCriteria;
+    if (acData.mergedCriteria && Array.isArray(acData.mergedCriteria)) {
+      // Merged format - extract criteria and source, preserving index
+      acceptanceCriteria = acData.mergedCriteria.map((mc: any) => ({
+        criteria: mc.criteria,
+        source: mc.source,
+        index: mc.index,
+      }));
+    } else if (acData.acceptanceCriteria && Array.isArray(acData.acceptanceCriteria)) {
+      // Standard format
+      acceptanceCriteria = acData.acceptanceCriteria;
+    } else {
+      throw new Error('Invalid acceptance criteria format. Expected { acceptanceCriteria: [...] } or { mergedCriteria: [...] }');
     }
-
-    const acceptanceCriteria = acData.acceptanceCriteria;
 
     // Validate each AC has criteria and source
     for (const ac of acceptanceCriteria) {

@@ -127,6 +127,7 @@ export class WorkflowExecutor {
    * Begin executing a step
    * - Validates dependencies are met
    * - Marks step as in_progress
+   * - Resets dependent steps to pending (for retries)
    * - Returns execution context with output path
    */
   async beginStep(stepId: string): Promise<StepExecutionContext> {
@@ -135,11 +136,6 @@ export class WorkflowExecutor {
 
     if (!step) {
       throw new Error(`Step ${stepId} not found in workflow ${this.jiraId}`);
-    }
-
-    // Check if step is already completed
-    if (step.status === 'completed') {
-      throw new Error(`Step ${stepId} is already completed`);
     }
 
     // Check dependencies
@@ -152,6 +148,11 @@ export class WorkflowExecutor {
           );
         }
       }
+    }
+
+    // If step is being restarted (was completed or failed), reset all dependent steps to pending
+    if (step.status === 'completed' || step.status === 'failed') {
+      this.resetDependentSteps(stepId, state);
     }
 
     // Mark step as in_progress
@@ -172,6 +173,41 @@ export class WorkflowExecutor {
       fullOutputPath: paths.absolute,
       workflowDir: this.workflowDir,
     };
+  }
+
+  /**
+   * Reset all steps that depend on the given step to pending
+   * This is used when restarting a step to ensure dependent steps are re-executed
+   */
+  private resetDependentSteps(stepId: string, state: WorkflowState): void {
+    const dependentSteps: string[] = [];
+
+    // Find all steps that depend on this step
+    for (const [id, step] of Object.entries(state.steps)) {
+      if (step.depends_on && step.depends_on.includes(stepId)) {
+        dependentSteps.push(id);
+      }
+    }
+
+    // Recursively reset dependent steps
+    for (const depStepId of dependentSteps) {
+      const depStep = state.steps[depStepId];
+
+      // Only reset if not already pending
+      if (depStep.status !== 'pending') {
+        // Reset this step to pending
+        this.workflowInitializer.updateWorkflowState(
+          this.workspaceRoot,
+          this.workflowType,
+          this.jiraId,
+          depStepId,
+          { status: 'pending' }
+        );
+
+        // Recursively reset steps that depend on this one
+        this.resetDependentSteps(depStepId, state);
+      }
+    }
   }
 
   /**
