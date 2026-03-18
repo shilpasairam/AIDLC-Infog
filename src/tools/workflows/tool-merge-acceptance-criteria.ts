@@ -1,16 +1,16 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { ToolDefinition, ToolHandler } from '../types.js';
+import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import * as fs from 'fs';
 import * as path from 'path';
-import { JiraClient } from '../../clients/jira-client.js';
+import { JiraClient } from '@/clients/jira-client.js';
 import {
   ExtractedAcceptanceCriteriaSchema,
   MergedAcceptanceCriteriaSchema,
   validateWithContext,
   type AcceptanceCriterion,
   type MergedCriterion
-} from '../../workflows/schemas.js';
-import { getCurrentTimestamp, createTimestampFromDate } from '../../utils/date-utils.js';
+} from '@/workflows/schemas.js';
+import { getCurrentTimestamp, createTimestampFromDate } from '@/utils/date-utils.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;

@@ -1,11 +1,11 @@
 /**
  * Example usage of WorkflowExecutor
- * 
+ *
  * This file demonstrates how to use the WorkflowExecutor class to execute
  * workflow steps with automatic path management and validation.
  */
 
-import { WorkflowExecutor } from './workflow-executor.js';
+import { WorkflowExecutor } from '@/workflows/workflow-executor.js';
 
 // Example 1: Manual step execution with full control
 async function example1_ManualExecution() {

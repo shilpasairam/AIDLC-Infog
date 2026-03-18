@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { WorkflowInitializer, WorkflowType } from './workflow-init.js';
+import { WorkflowInitializer, WorkflowType } from '@/workflows/workflow-init.js';
 
 export interface WorkflowStep {
   name: string;

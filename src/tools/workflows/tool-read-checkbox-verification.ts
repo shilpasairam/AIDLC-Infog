@@ -1,5 +1,5 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { ToolDefinition, ToolHandler } from '../types.js';
+import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 
 /**
  * Tool: read_checkbox_verification

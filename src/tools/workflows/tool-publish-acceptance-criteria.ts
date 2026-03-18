@@ -1,11 +1,11 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { ToolDefinition, ToolHandler } from '../types.js';
+import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
   PublishInputSchema,
   validateWithContext
-} from '../../workflows/schemas.js';
+} from '@/workflows/schemas.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;

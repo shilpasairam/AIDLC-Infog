@@ -5,9 +5,20 @@ description: Project-specific coding conventions and best practices
 
 # Project Conventions
 
+## Import Path Aliases
+
+- **ALWAYS** use `@/` path alias instead of relative imports
+- **NEVER** use relative imports like `../../` when importing from src
+- Examples:
+  - ✅ `import { WorkflowExecutor } from '@/workflows/workflow-executor.js';`
+  - ❌ `import { WorkflowExecutor } from '../../workflows/workflow-executor.js';`
+  - ✅ `import { getCurrentTimestamp } from '@/utils/date-utils.js';`
+  - ❌ `import { getCurrentTimestamp } from '../utils/date-utils.js';`
+- **IMPORTANT**: Always include `.js` extension even for TypeScript files (Node16 module resolution requirement)
+
 ## Date Handling
 
-- **ALWAYS** use utilities from `src/utils/date-utils.ts`
+- **ALWAYS** use utilities from `@/utils/date-utils.ts`
 - **NEVER** use `new Date().toISOString()` directly
 - **NEVER** manually construct date strings
 - Use `getCurrentTimestamp()` for current time

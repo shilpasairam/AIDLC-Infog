@@ -1,19 +1,19 @@
 import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { ToolDefinition, ToolContext } from './types.js';
+import { ToolDefinition, ToolContext } from '@/tools/types.js';
 
 // Import Jira tool definitions
-import { toolDefinition as extractJiraTicket } from './jira/tool-extract-jira-ticket.js';
-import { toolDefinition as getJiraTicket } from './jira/tool-get-jira-ticket.js';
+import { toolDefinition as extractJiraTicket } from '@/tools/jira/tool-extract-jira-ticket.js';
+import { toolDefinition as getJiraTicket } from '@/tools/jira/tool-get-jira-ticket.js';
 
 // Import workflow tool definitions
-import { toolDefinition as initializeWorkflow } from './workflows/tool-initialize-workflow.js';
-import { toolDefinition as getWorkflowStatus } from './workflows/tool-get-workflow-status.js';
-import { toolDefinition as beginWorkflowStep } from './workflows/tool-begin-workflow-step.js';
-import { toolDefinition as completeWorkflowStep } from './workflows/tool-complete-workflow-step.js';
-import { toolDefinition as failWorkflowStep } from './workflows/tool-fail-workflow-step.js';
-import { toolDefinition as publishAcceptanceCriteria } from './workflows/tool-publish-acceptance-criteria.js';
-import { toolDefinition as mergeAcceptanceCriteria } from './workflows/tool-merge-acceptance-criteria.js';
-import { toolDefinition as readCheckboxVerification } from './workflows/tool-read-checkbox-verification.js';
+import { toolDefinition as initializeWorkflow } from '@/tools/workflows/tool-initialize-workflow.js';
+import { toolDefinition as getWorkflowStatus } from '@/tools/workflows/tool-get-workflow-status.js';
+import { toolDefinition as beginWorkflowStep } from '@/tools/workflows/tool-begin-workflow-step.js';
+import { toolDefinition as completeWorkflowStep } from '@/tools/workflows/tool-complete-workflow-step.js';
+import { toolDefinition as failWorkflowStep } from '@/tools/workflows/tool-fail-workflow-step.js';
+import { toolDefinition as publishAcceptanceCriteria } from '@/tools/workflows/tool-publish-acceptance-criteria.js';
+import { toolDefinition as mergeAcceptanceCriteria } from '@/tools/workflows/tool-merge-acceptance-criteria.js';
+import { toolDefinition as readCheckboxVerification } from '@/tools/workflows/tool-read-checkbox-verification.js';
 
 /**
  * All available tool definitions
@@ -61,5 +61,5 @@ export async function executeTool(
 /**
  * Export types for external use
  */
-export type { ToolContext, ToolDefinition } from './types.js';
+export type { ToolContext, ToolDefinition } from '@/tools/types.js';
 

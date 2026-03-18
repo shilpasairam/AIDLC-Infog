@@ -1,6 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { ToolDefinition, ToolHandler } from '../types.js';
-import { getWorkspaceRoot } from './working-directory-provider.js';
+import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
 
 /**
  * Tool: get_workflow_status

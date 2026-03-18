@@ -7,11 +7,11 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import dotenv from 'dotenv';
-import { JiraClient } from './clients/jira-client.js';
-import { JiraConfig } from './clients/types.js';
-import { WorkflowInitializer } from './workflows/workflow-init.js';
-import { getAllTools, executeTool, ToolContext } from './tools/index.js';
-import { ENV_VARS, REQUIRED_ENV_VARS, DEFAULT_VALUES } from './config/constants.js';
+import { JiraClient } from '@/clients/jira-client.js';
+import { JiraConfig } from '@/clients/types.js';
+import { WorkflowInitializer } from '@/workflows/workflow-init.js';
+import { getAllTools, executeTool, ToolContext } from '@/tools/index.js';
+import { ENV_VARS, REQUIRED_ENV_VARS, DEFAULT_VALUES } from '@/config/constants.js';
 
 // Load environment variables
 dotenv.config();
