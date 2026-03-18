@@ -8,11 +8,9 @@ import { toolDefinition as getJiraTicket } from './jira/tool-get-jira-ticket.js'
 // Import workflow tool definitions
 import { toolDefinition as initializeWorkflow } from './workflows/tool-initialize-workflow.js';
 import { toolDefinition as getWorkflowStatus } from './workflows/tool-get-workflow-status.js';
-import { toolDefinition as updateWorkflowStep } from './workflows/tool-update-workflow-step.js';
 import { toolDefinition as beginWorkflowStep } from './workflows/tool-begin-workflow-step.js';
 import { toolDefinition as completeWorkflowStep } from './workflows/tool-complete-workflow-step.js';
 import { toolDefinition as failWorkflowStep } from './workflows/tool-fail-workflow-step.js';
-import { toolDefinition as getStepOutputPath } from './workflows/tool-get-step-output-path.js';
 import { toolDefinition as publishAcceptanceCriteria } from './workflows/tool-publish-acceptance-criteria.js';
 import { toolDefinition as mergeAcceptanceCriteria } from './workflows/tool-merge-acceptance-criteria.js';
 
@@ -27,11 +25,9 @@ const allToolDefinitions: ToolDefinition[] = [
   // Workflow tools
   initializeWorkflow,
   getWorkflowStatus,
-  updateWorkflowStep,
   beginWorkflowStep,
   completeWorkflowStep,
   failWorkflowStep,
-  getStepOutputPath,
   mergeAcceptanceCriteria,
   publishAcceptanceCriteria,
 ];
