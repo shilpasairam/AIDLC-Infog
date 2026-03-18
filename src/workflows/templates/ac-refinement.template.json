@@ -1,0 +1,32 @@
+{
+  "workflow_type": "ac-refinement",
+  "workflow_id": "{{WORKFLOW_ID}}",
+  "jira_id": "{{JIRA_ID}}",
+  "created_at": "{{CREATED_AT}}",
+  "updated_at": "{{UPDATED_AT}}",
+  "config": {
+    "jira_id": "{{JIRA_ID}}"
+  },
+  "steps": {
+    "1_extract_jira": {
+      "name": "Extract Jira Ticket Data",
+      "description": "Extract complete information from {{JIRA_ID}} and all children",
+      "status": "pending",
+      "output_file": "raw/{{JIRA_ID}}.json"
+    },
+    "2_extract_acceptance_criteria": {
+      "name": "Extract All Acceptance Criteria",
+      "description": "Parse and extract acceptance criteria from all tickets",
+      "status": "pending",
+      "output_file": "analysis/acceptance-criteria.json",
+      "depends_on": ["1_extract_jira"]
+    }
+  },
+  "metadata": {
+    "total_steps": 2,
+    "completed_steps": 0,
+    "pending_steps": 2,
+    "progress_percentage": 0
+  }
+}
+
