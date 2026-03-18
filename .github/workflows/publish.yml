@@ -12,7 +12,6 @@ jobs:
         NPM_PUBLISH_TOKEN: ${{ secrets.ARTIFACTORY_GITHUBBUILDS_TOKEN }}
         NPM_AUTH: ${{ secrets.NPM_AUTH }}
         NPM_EMAIL: ${{ secrets.NPM_EMAIL }}
-        NPM_USER: ${{ secrets.NPM_USER }}
     steps:
       - name: Clean workspace before
         uses: abrigo-internal/action-clean-workspace@v1

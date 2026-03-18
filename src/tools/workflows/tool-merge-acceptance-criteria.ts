@@ -3,6 +3,13 @@ import { ToolDefinition, ToolHandler } from '../types.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { JiraClient } from '../../clients/jira-client.js';
+import {
+  ExtractedAcceptanceCriteriaSchema,
+  MergedAcceptanceCriteriaSchema,
+  validateWithContext,
+  type AcceptanceCriterion,
+  type MergedCriterion
+} from '../../workflows/schemas.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;
@@ -12,24 +19,6 @@ function getWorkspaceRoot(): string {
   return workspaceRoot;
 }
 
-interface AcceptanceCriterion {
-  criteria: string;
-  source: string;
-  createdDate?: string;
-  updatedDate?: string;
-  verified?: boolean;
-}
-
-interface MergedCriterion {
-  index: number;
-  criteria: string;
-  source: string;
-  createdDate: string;
-  updatedDate: string;
-  verified: boolean;
-  status: 'existing' | 'new' | 'updated';
-}
-
 interface ExistingCriterion {
   index: number;
   criteria: string;
@@ -37,6 +26,7 @@ interface ExistingCriterion {
   createdDate: string;
   updatedDate: string;
   verified: boolean;
+  author: string; // Jira user who created the AC
 }
 
 /**
@@ -67,36 +57,59 @@ export const handler: ToolHandler = async (args, context) => {
   const jiraId = args?.jira_id as string;
   const newAcFilePath = args?.new_ac_file_path as string;
   const workspaceRoot = getWorkspaceRoot();
+  const stepContext = `[${jiraId}] [Step 3: Merge]`;
 
   if (!jiraId || !newAcFilePath) {
-    throw new Error('jira_id and new_ac_file_path are required');
+    throw new Error(`${stepContext} jira_id and new_ac_file_path are required`);
   }
 
   try {
     // Read newly generated acceptance criteria
     const newAcPath = path.join(workspaceRoot, newAcFilePath);
     if (!fs.existsSync(newAcPath)) {
-      throw new Error(`New acceptance criteria file not found: ${newAcPath}`);
+      throw new Error(`${stepContext} New acceptance criteria file not found: ${newAcPath}`);
     }
 
-    const newAcData = JSON.parse(fs.readFileSync(newAcPath, 'utf-8'));
-    const newCriteria: AcceptanceCriterion[] = newAcData.acceptanceCriteria || [];
+    // Parse and validate the input JSON
+    let newAcData;
+    try {
+      newAcData = JSON.parse(fs.readFileSync(newAcPath, 'utf-8'));
+    } catch (error) {
+      throw new Error(`${stepContext} Failed to parse JSON file: ${error instanceof Error ? error.message : String(error)}`);
+    }
 
-    // Fetch existing acceptance criteria from Jira
-    const existingCriteria = await fetchExistingCriteria(context.jiraClient, jiraId);
+    // Validate the input data against schema
+    const validatedData = validateWithContext(
+      newAcData,
+      ExtractedAcceptanceCriteriaSchema,
+      stepContext
+    );
+    const newCriteria: AcceptanceCriterion[] = validatedData.acceptanceCriteria;
 
-    // Merge criteria
+    // Fetch existing acceptance criteria from Jira (checkbox format)
+    const existingCriteria = await fetchExistingCriteriaFromCheckboxes(context.jiraClient, jiraId, stepContext);
+
+    // Merge criteria (verified/checked ACs are preserved completely)
     const mergedCriteria = mergeCriteria(existingCriteria, newCriteria);
 
     // Prepare output
+    const verifiedCount = mergedCriteria.filter(c => c.verified).length;
     const output = {
       jiraId: jiraId,
       totalCriteria: mergedCriteria.length,
+      verifiedCount: verifiedCount,
       existingCount: mergedCriteria.filter(c => c.status === 'existing').length,
       newCount: mergedCriteria.filter(c => c.status === 'new').length,
       updatedCount: mergedCriteria.filter(c => c.status === 'updated').length,
       mergedCriteria: mergedCriteria,
     };
+
+    // Validate output against schema before saving
+    const validatedOutput = validateWithContext(
+      output,
+      MergedAcceptanceCriteriaSchema,
+      stepContext
+    );
 
     // Save merged criteria to output file
     const outputPath = path.join(workspaceRoot, '.fincrimes-mcp-workflows', 'ac-refinement', jiraId, 'analysis', 'merged-acceptance-criteria.json');
@@ -104,7 +117,12 @@ export const handler: ToolHandler = async (args, context) => {
     if (!fs.existsSync(outputDir)) {
       fs.mkdirSync(outputDir, { recursive: true });
     }
-    fs.writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf-8');
+
+    try {
+      fs.writeFileSync(outputPath, JSON.stringify(validatedOutput, null, 2), 'utf-8');
+    } catch (error) {
+      throw new Error(`${stepContext} Failed to write output file: ${error instanceof Error ? error.message : String(error)}`);
+    }
 
     return {
       content: [
@@ -112,9 +130,11 @@ export const handler: ToolHandler = async (args, context) => {
           type: 'text',
           text: `✅ Successfully merged acceptance criteria for ${jiraId}\n\n` +
                 `Total Criteria: ${output.totalCriteria}\n` +
+                `- Verified (locked): ${verifiedCount} ✅\n` +
                 `- Existing (unchanged): ${output.existingCount}\n` +
                 `- New: ${output.newCount}\n` +
                 `- Updated: ${output.updatedCount}\n\n` +
+                `⚠️ IMPORTANT: Verified (checked) criteria are NEVER updated - they are preserved exactly as-is.\n\n` +
                 `Merged criteria saved to: analysis/merged-acceptance-criteria.json\n` +
                 `Index numbers preserved for existing criteria.`,
         },
@@ -122,95 +142,149 @@ export const handler: ToolHandler = async (args, context) => {
       _meta: { output },
     };
   } catch (error: unknown) {
+    // If error already has context, re-throw as-is
+    if (error instanceof Error && error.message.includes(stepContext)) {
+      throw error;
+    }
+    // Otherwise, add context
     const errorMessage = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to merge acceptance criteria: ${errorMessage}`);
+    throw new Error(`${stepContext} Failed to merge acceptance criteria: ${errorMessage}`);
   }
 };
 
-async function fetchExistingCriteria(jiraClient: any, jiraId: string): Promise<ExistingCriterion[]> {
+/**
+ * Fetch existing acceptance criteria from Jira checkboxes (customfield_10118)
+ */
+async function fetchExistingCriteriaFromCheckboxes(
+  jiraClient: any,
+  jiraId: string,
+  context: string
+): Promise<ExistingCriterion[]> {
   try {
     const issue = await jiraClient.fetchTicket(jiraId);
     const acField = issue.fields?.customfield_10118;
 
     if (!acField || !acField.content) {
+      console.warn(`${context} No existing acceptance criteria found in Jira`);
       return [];
     }
 
-    // Parse ADF table to extract existing criteria
-    return parseAdfTable(acField.content);
+    // Parse ADF taskList to extract existing criteria
+    return parseTaskList(acField.content, context);
   } catch (error) {
-    console.warn(`Could not fetch existing criteria from Jira: ${error}`);
+    console.warn(`${context} Could not fetch existing criteria from Jira: ${error}`);
     return [];
   }
 }
 
-function parseAdfTable(content: any[]): ExistingCriterion[] {
+/**
+ * Parse ADF taskList to extract acceptance criteria from checkboxes
+ */
+function parseTaskList(content: any[], context: string): ExistingCriterion[] {
   const criteria: ExistingCriterion[] = [];
 
   for (const node of content) {
-    if (node.type === 'table') {
-      const rows = node.content || [];
+    if (node.type === 'taskList' && node.content) {
+      for (const taskItem of node.content) {
+        if (taskItem.type === 'taskItem') {
+          try {
+            const state = taskItem.attrs?.state || 'TODO';
+            const text = extractTextFromTaskItem(taskItem);
 
-      // Skip header row (first row)
-      for (let i = 1; i < rows.length; i++) {
-        const row = rows[i];
-        if (row.type === 'tableRow') {
-          const cells = row.content || [];
-
-          // Support both 3-column (old) and 6-column (new) formats
-          if (cells.length >= 3) {
-            // Extract index, criteria, and source from table cells
-            const indexCell = cells[0];
-            const criteriaCell = cells[1];
-            const sourceCell = cells[2];
-            const createdDateCell = cells.length >= 6 ? cells[3] : null;
-            const updatedDateCell = cells.length >= 6 ? cells[4] : null;
-            const verifiedCell = cells.length >= 6 ? cells[5] : null;
-
-            const index = extractTextFromCell(indexCell);
-            const criteriaText = extractTextFromCell(criteriaCell);
-            const sourceText = extractTextFromCell(sourceCell);
-            const createdDate = createdDateCell ? extractTextFromCell(createdDateCell) : new Date().toISOString();
-            const updatedDate = updatedDateCell ? extractTextFromCell(updatedDateCell) : new Date().toISOString();
-            const verifiedText = verifiedCell ? extractTextFromCell(verifiedCell).toLowerCase() : 'no';
-
-            if (index && criteriaText && sourceText) {
-              criteria.push({
-                index: parseInt(index, 10),
-                criteria: criteriaText,
-                source: sourceText,
-                createdDate: createdDate,
-                updatedDate: updatedDate,
-                verified: verifiedText === 'yes' || verifiedText === 'true',
-              });
+            // Extract AC index from text (e.g., "AC-1: ..." or "1. ...")
+            const indexMatch = text.match(/^(?:AC-)?(\d+)[:.\s]/);
+            if (!indexMatch) {
+              console.warn(`${context} Could not extract AC index from text: ${text.substring(0, 50)}...`);
+              continue;
             }
+
+            const index = parseInt(indexMatch[1], 10);
+
+            // Extract criteria text (first line, after "AC-X: ")
+            const lines = text.split('\n');
+            const criteriaLine = lines[0].replace(/^(?:AC-)?\d+[:.\s]*/, '').trim();
+
+            if (!criteriaLine) {
+              console.warn(`${context} Empty criteria text for AC-${index}`);
+              continue;
+            }
+
+            // Extract metadata from second line
+            const metadata = extractMetadataFromText(text);
+
+            criteria.push({
+              index,
+              criteria: criteriaLine,
+              source: metadata.source || 'Unknown',
+              createdDate: metadata.createdDate || new Date().toISOString(),
+              updatedDate: metadata.updatedDate || new Date().toISOString(),
+              verified: state === 'DONE',
+              author: metadata.author || 'Unknown',
+            });
+          } catch (error) {
+            console.warn(`${context} Failed to parse taskItem: ${error instanceof Error ? error.message : String(error)}`);
+            // Continue processing other items
           }
         }
       }
+    }
+
+    // Recursively search nested content
+    if (node.content && Array.isArray(node.content)) {
+      criteria.push(...parseTaskList(node.content, context));
     }
   }
 
   return criteria;
 }
 
-function extractTextFromCell(cell: any): string {
-  if (!cell || !cell.content) return '';
+/**
+ * Extract text from a taskItem node
+ */
+function extractTextFromTaskItem(taskItem: any): string {
+  if (!taskItem.content) return '';
 
   let text = '';
-  for (const node of cell.content) {
-    if (node.type === 'paragraph' && node.content) {
-      for (const textNode of node.content) {
-        if (textNode.type === 'text') {
-          text += textNode.text;
-        }
-      }
+  for (const node of taskItem.content) {
+    if (node.type === 'text') {
+      text += node.text;
+    } else if (node.type === 'hardBreak') {
       text += '\n';
+    } else if (node.content) {
+      text += extractTextFromTaskItem(node);
     }
   }
 
   return text.trim();
 }
 
+/**
+ * Extract metadata (source, author, dates) from checkbox text
+ * Expected format: "AC-1: Criteria text\\n📎 Source: BAMC-8902 | 👤 Created by: John on 2025-12-01 | 📅 Updated: 2026-03-18"
+ */
+function extractMetadataFromText(text: string): {
+  source?: string;
+  author?: string;
+  createdDate?: string;
+  updatedDate?: string;
+} {
+  const sourceMatch = text.match(/📎 Source: ([A-Z]+-\\d+)/);
+  const authorMatch = text.match(/👤 Created by: ([^|]+?) on/);
+  const createdMatch = text.match(/on (\\d{4}-\\d{2}-\\d{2})/);
+  const updatedMatch = text.match(/📅 Updated: (\\d{4}-\\d{2}-\\d{2})/);
+
+  return {
+    source: sourceMatch ? `https://abrigo.atlassian.net/browse/${sourceMatch[1]}` : undefined,
+    author: authorMatch ? authorMatch[1].trim() : undefined,
+    createdDate: createdMatch ? `${createdMatch[1]}T00:00:00.000+0000` : undefined,
+    updatedDate: updatedMatch ? `${updatedMatch[1]}T00:00:00.000+0000` : undefined,
+  };
+}
+
+/**
+ * Merge existing and new criteria
+ * IMPORTANT: Verified (checked) criteria are NEVER updated - they are preserved exactly as-is
+ */
 function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCriterion[]): MergedCriterion[] {
   const merged: MergedCriterion[] = [];
   const usedIndices = new Set<number>();
@@ -220,7 +294,22 @@ function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCri
   for (const existingCriterion of existing) {
     usedIndices.add(existingCriterion.index);
 
-    // Check if this criterion has been updated in the new criteria
+    // IMPORTANT: If the criterion is verified (checked), preserve it COMPLETELY - no updates allowed
+    if (existingCriterion.verified) {
+      merged.push({
+        index: existingCriterion.index,
+        criteria: existingCriterion.criteria,
+        source: existingCriterion.source,
+        createdDate: existingCriterion.createdDate,
+        updatedDate: existingCriterion.updatedDate,
+        verified: true,
+        author: existingCriterion.author,
+        status: 'existing',
+      });
+      continue; // Skip any update logic for verified criteria
+    }
+
+    // For unverified criteria, check if this criterion has been updated in the new criteria
     const matchingNew = newCriteria.find(nc =>
       normalizeSource(nc.source) === normalizeSource(existingCriterion.source)
     );
@@ -233,7 +322,8 @@ function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCri
         source: matchingNew.source,
         createdDate: existingCriterion.createdDate,
         updatedDate: now,
-        verified: existingCriterion.verified, // Preserve verification status
+        verified: false, // Unverified criteria remain unverified
+        author: existingCriterion.author, // Preserve original author
         status: 'updated',
       });
     } else {
@@ -244,7 +334,8 @@ function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCri
         source: existingCriterion.source,
         createdDate: existingCriterion.createdDate,
         updatedDate: existingCriterion.updatedDate,
-        verified: existingCriterion.verified,
+        verified: false,
+        author: existingCriterion.author,
         status: 'existing',
       });
     }
@@ -266,6 +357,7 @@ function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCri
         createdDate: now,
         updatedDate: now,
         verified: false, // New criteria are not verified by default
+        author: newCriterion.author || 'MCP Generated', // Use provided author or default
         status: 'new',
       });
     }

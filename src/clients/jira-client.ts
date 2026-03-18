@@ -348,6 +348,96 @@ export class JiraClient {
   }
 
   /**
+   * Update the Acceptance Criteria field (customfield_10118) with checkboxes
+   * @param ticketKey - The Jira ticket key (e.g., BAMC-8902)
+   * @param acceptanceCriteria - Array of acceptance criteria objects
+   */
+  async updateAcceptanceCriteriaWithCheckboxes(
+    ticketKey: string,
+    acceptanceCriteria: Array<{
+      criteria: string;
+      source: string;
+      index?: number;
+      createdDate?: string;
+      updatedDate?: string;
+      verified?: boolean;
+      author?: string;
+    }>
+  ): Promise<void> {
+    try {
+      // Create taskList items for each AC
+      const taskItems = acceptanceCriteria.map((ac, arrayIndex) => {
+        const index = ac.index !== undefined ? ac.index : arrayIndex + 1;
+        const sourceTicket = ac.source.match(/([A-Z]+-\d+)/)?.[1] || ac.source;
+        const createdDate = ac.createdDate ? ac.createdDate.split('T')[0] : new Date().toISOString().split('T')[0];
+        const updatedDate = ac.updatedDate ? ac.updatedDate.split('T')[0] : new Date().toISOString().split('T')[0];
+        const author = ac.author || 'Unknown';
+
+        // Format: "AC-1: Criteria text\n📎 Source: BAMC-8902 | 👤 Created by: John on 2025-12-01 | 📅 Updated: 2026-03-18"
+        const metadataLine = `📎 Source: ${sourceTicket} | 👤 Created by: ${author} on ${createdDate} | 📅 Updated: ${updatedDate}`;
+
+        return {
+          type: 'taskItem',
+          attrs: {
+            localId: `ac-${index}-${Date.now()}`,
+            state: ac.verified ? 'DONE' : 'TODO',
+          },
+          content: [
+            {
+              type: 'text',
+              text: `AC-${index}: ${ac.criteria}`,
+              marks: [{ type: 'strong' }],
+            },
+            {
+              type: 'hardBreak',
+            },
+            {
+              type: 'text',
+              text: metadataLine,
+            },
+          ],
+        };
+      });
+
+      // Create ADF structure with taskList
+      const adfContent = {
+        version: 1,
+        type: 'doc',
+        content: [
+          {
+            type: 'taskList',
+            attrs: { localId: `ac-tasklist-${Date.now()}` },
+            content: taskItems,
+          },
+        ],
+      };
+
+      // Update the Acceptance Criteria custom field
+      await this.client.put(`/issue/${ticketKey}`, {
+        fields: {
+          customfield_10118: adfContent,
+        },
+      });
+
+      console.error(`Successfully updated acceptance criteria for ${ticketKey} with ${acceptanceCriteria.length} checkbox items`);
+    } catch (error: any) {
+      const statusCode = error.response?.status;
+      const statusText = error.response?.statusText;
+      const errorData = error.response?.data;
+
+      let errorMessage = `Failed to update acceptance criteria with checkboxes for ${ticketKey}: ${error.message}`;
+      if (statusCode) {
+        errorMessage += ` (HTTP ${statusCode}${statusText ? ' ' + statusText : ''})`;
+      }
+      if (errorData) {
+        errorMessage += `\nDetails: ${JSON.stringify(errorData, null, 2)}`;
+      }
+
+      throw new Error(errorMessage);
+    }
+  }
+
+  /**
    * Format extracted ticket as readable text
    */
   formatTicket(ticket: ExtractedTicket, indent: string = ''): string {

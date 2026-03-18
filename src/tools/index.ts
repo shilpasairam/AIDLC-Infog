@@ -13,6 +13,7 @@ import { toolDefinition as completeWorkflowStep } from './workflows/tool-complet
 import { toolDefinition as failWorkflowStep } from './workflows/tool-fail-workflow-step.js';
 import { toolDefinition as publishAcceptanceCriteria } from './workflows/tool-publish-acceptance-criteria.js';
 import { toolDefinition as mergeAcceptanceCriteria } from './workflows/tool-merge-acceptance-criteria.js';
+import { toolDefinition as readCheckboxVerification } from './workflows/tool-read-checkbox-verification.js';
 
 /**
  * All available tool definitions
@@ -30,6 +31,7 @@ const allToolDefinitions: ToolDefinition[] = [
   failWorkflowStep,
   mergeAcceptanceCriteria,
   publishAcceptanceCriteria,
+  readCheckboxVerification,
 ];
 
 /**

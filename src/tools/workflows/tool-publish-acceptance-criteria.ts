@@ -2,6 +2,10 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '../types.js';
 import * as fs from 'fs';
 import * as path from 'path';
+import {
+  PublishInputSchema,
+  validateWithContext
+} from '../../workflows/schemas.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;
@@ -17,8 +21,8 @@ function getWorkspaceRoot(): string {
 export const tool: Tool = {
   name: 'publish_acceptance_criteria',
   description:
-    'Publish formatted acceptance criteria to a Jira ticket\'s Acceptance Criteria field in table format. ' +
-    'Reads the acceptance criteria from the workflow output file and updates the Jira ticket.',
+    'Publish formatted acceptance criteria to a Jira ticket\'s Acceptance Criteria field as checkboxes. ' +
+    'Reads the acceptance criteria from the workflow output file and updates the Jira ticket with a checkbox list.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -39,63 +43,112 @@ export const handler: ToolHandler = async (args, context) => {
   const jiraId = args?.jira_id as string;
   const acFilePath = args?.ac_file_path as string;
   const workspaceRoot = getWorkspaceRoot();
+  const stepContext = `[${jiraId}] [Step 4: Publish]`;
 
   if (!jiraId || !acFilePath) {
-    throw new Error('jira_id and ac_file_path are required');
+    throw new Error(`${stepContext} jira_id and ac_file_path are required`);
+  }
+
+  // Validate JIRA_EMAIL is set
+  if (!process.env.JIRA_EMAIL) {
+    throw new Error(`${stepContext} JIRA_EMAIL environment variable is required`);
   }
 
   try {
+    // Get the current user's Jira email (the person running the workflow)
+    const currentUserEmail = process.env.JIRA_EMAIL;
+
     // Read the acceptance criteria file
     const fullPath = path.join(workspaceRoot, acFilePath);
-    
+
     if (!fs.existsSync(fullPath)) {
-      throw new Error(`Acceptance criteria file not found: ${fullPath}`);
+      throw new Error(`${stepContext} Acceptance criteria file not found: ${fullPath}`);
     }
 
-    const fileContent = fs.readFileSync(fullPath, 'utf-8');
-    const acData = JSON.parse(fileContent);
+    let acData;
+    try {
+      const fileContent = fs.readFileSync(fullPath, 'utf-8');
+      acData = JSON.parse(fileContent);
+    } catch (error) {
+      throw new Error(`${stepContext} Failed to parse JSON file: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    // Validate input data against schema (this will throw if invalid)
+    validateWithContext(
+      acData,
+      PublishInputSchema,
+      stepContext
+    );
 
     // Support both formats: { acceptanceCriteria: [...] } and { mergedCriteria: [...] }
     let acceptanceCriteria;
     if (acData.mergedCriteria && Array.isArray(acData.mergedCriteria)) {
-      // Merged format - extract criteria and source, preserving index
-      acceptanceCriteria = acData.mergedCriteria.map((mc: any) => ({
-        criteria: mc.criteria,
-        source: mc.source,
-        index: mc.index,
-      }));
+      // Merged format - extract all fields including author, dates, verified status
+      acceptanceCriteria = acData.mergedCriteria.map((mc: any, idx: number) => {
+        if (!mc.criteria || !mc.source) {
+          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria or source`);
+        }
+        return {
+          criteria: mc.criteria,
+          source: mc.source,
+          index: mc.index,
+          createdDate: mc.createdDate,
+          updatedDate: mc.updatedDate,
+          verified: mc.verified || false,
+          // Use existing author if present (for verified/existing ACs), otherwise use current user
+          author: mc.author || currentUserEmail,
+        };
+      });
     } else if (acData.acceptanceCriteria && Array.isArray(acData.acceptanceCriteria)) {
-      // Standard format
-      acceptanceCriteria = acData.acceptanceCriteria;
+      // Standard format - these are newly generated ACs, so author is the current user
+      acceptanceCriteria = acData.acceptanceCriteria.map((ac: any, idx: number) => {
+        if (!ac.criteria || !ac.source) {
+          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria or source`);
+        }
+        return {
+          criteria: ac.criteria,
+          source: ac.source,
+          index: ac.index,
+          createdDate: ac.createdDate,
+          updatedDate: ac.updatedDate,
+          verified: ac.verified || false,
+          // For new ACs, author is always the current user running the workflow
+          author: ac.author || currentUserEmail,
+        };
+      });
     } else {
-      throw new Error('Invalid acceptance criteria format. Expected { acceptanceCriteria: [...] } or { mergedCriteria: [...] }');
+      throw new Error(`${stepContext} Invalid acceptance criteria format. Expected { acceptanceCriteria: [...] } or { mergedCriteria: [...] }`);
     }
 
-    // Validate each AC has criteria and source
-    for (const ac of acceptanceCriteria) {
-      if (!ac.criteria || !ac.source) {
-        throw new Error('Each acceptance criterion must have "criteria" and "source" fields');
-      }
+    // Update Jira ticket with acceptance criteria as checkboxes
+    try {
+      await context.jiraClient.updateAcceptanceCriteriaWithCheckboxes(jiraId, acceptanceCriteria);
+    } catch (error) {
+      throw new Error(`${stepContext} Failed to update Jira: ${error instanceof Error ? error.message : String(error)}`);
     }
-
-    // Update Jira ticket with acceptance criteria
-    await context.jiraClient.updateAcceptanceCriteria(jiraId, acceptanceCriteria);
 
     return {
       content: [
         {
           type: 'text',
-          text: `✅ Successfully published ${acceptanceCriteria.length} acceptance criteria to ${jiraId} in table format\n\n` +
-                `Table columns:\n` +
-                `- # (Index)\n` +
-                `- Acceptance Criteria (Given-When-Then format)\n` +
-                `- Source (Jira ID)\n\n` +
-                `The acceptance criteria have been updated in the Acceptance Criteria field.`,
+          text: `✅ Successfully published ${acceptanceCriteria.length} acceptance criteria to ${jiraId} as checkboxes\n\n` +
+                `Each checkbox includes:\n` +
+                `- AC number and criteria text\n` +
+                `- Source ticket\n` +
+                `- Author and created date\n` +
+                `- Updated date\n` +
+                `- Verification status (checked/unchecked)\n\n` +
+                `The acceptance criteria have been updated in the Acceptance Criteria field (customfield_10118).`,
         },
       ],
     };
   } catch (error: any) {
-    throw new Error(`Failed to publish acceptance criteria: ${error.message}`);
+    // If error already has context, re-throw as-is
+    if (error instanceof Error && error.message.includes(stepContext)) {
+      throw error;
+    }
+    // Otherwise, add context
+    throw new Error(`${stepContext} Failed to publish acceptance criteria: ${error.message}`);
   }
 };
 
