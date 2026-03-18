@@ -8,10 +8,10 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import dotenv from 'dotenv';
 import { JiraClient } from '@/clients/jira-client.js';
-import { JiraConfig } from '@/clients/types.js';
+import { createJiraConfigFromEnv } from '@/clients/jira-client-config-factory.js';
 import { WorkflowInitializer } from '@/workflows/workflow-init.js';
 import { getAllTools, executeTool, ToolContext } from '@/tools/index.js';
-import { ENV_VARS, REQUIRED_ENV_VARS, DEFAULT_VALUES } from '@/config/constants.js';
+import { REQUIRED_ENV_VARS } from '@/config/env-variables.js';
 
 // Load environment variables
 dotenv.config();
@@ -24,18 +24,8 @@ for (const envVar of REQUIRED_ENV_VARS) {
   }
 }
 
-// Initialize Jira configuration
-const jiraConfig: JiraConfig = {
-  baseUrl: process.env[ENV_VARS.JIRA_BASE_URL]!,
-  email: process.env[ENV_VARS.JIRA_EMAIL]!,
-  apiToken: process.env[ENV_VARS.JIRA_API_TOKEN]!,
-  maxDepth: parseInt(
-    process.env[ENV_VARS.MAX_RECURSION_DEPTH] || String(DEFAULT_VALUES.MAX_RECURSION_DEPTH),
-    10
-  ),
-};
-
-// Create Jira client
+// Initialize Jira configuration and create client
+const jiraConfig = createJiraConfigFromEnv();
 const jiraClient = new JiraClient(jiraConfig);
 
 // Create workflow initializer

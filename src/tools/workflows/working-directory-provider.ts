@@ -1,4 +1,4 @@
-import { ENV_VARS } from '@/config/constants.js';
+import { ENV_VARS } from '@/config/env-variables.js';
 
 /**
  * Helper function to get workspace root from environment variable
