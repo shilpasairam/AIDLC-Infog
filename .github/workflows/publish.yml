@@ -1,0 +1,56 @@
+name: Publish MCP Workflows package
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: [self-hosted, linux, general-runner-x86]
+    container:
+      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:18.12.1
+      env:
+        NPM_PUBLISH_TOKEN: ${{ secrets.ARTIFACTORY_GITHUBBUILDS_TOKEN }}
+        NPM_AUTH: ${{ secrets.NPM_AUTH }}
+        NPM_EMAIL: ${{ secrets.NPM_EMAIL }}
+        NPM_USER: ${{ secrets.NPM_USER }}
+    steps:
+      - name: Clean workspace before
+        uses: abrigo-internal/action-clean-workspace@v1
+
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "22.x"
+
+      - name: Apply git workaround
+        run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Set git config
+        run: |
+          git config user.name svc-mgt-github_abrigo
+          git config user.email svc_mgt_github@abrigo.com
+
+      - name: NPM ci
+        run: npm ci
+
+      - name: Configure NPM authentication
+        run: |
+          echo "//artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/:_auth=${NPM_AUTH}" > ~/.npmrc
+          echo "//artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/:email=${NPM_EMAIL}" >> ~/.npmrc
+          echo "//artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/:always-auth=true" >> ~/.npmrc
+
+      - name: Build package
+        run: npm run build
+
+      - name: Publish to Artifactory
+        run: npm publish --registry https://artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/
+
+      - name: Clean workspace
+        if: always()
+        uses: abrigo-internal/action-clean-workspace@v1
+
