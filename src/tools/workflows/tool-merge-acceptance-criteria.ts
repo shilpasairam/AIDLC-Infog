@@ -10,6 +10,7 @@ import {
   type AcceptanceCriterion,
   type MergedCriterion
 } from '../../workflows/schemas.js';
+import { getCurrentTimestamp, createTimestampFromDate } from '../../utils/date-utils.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;
@@ -216,8 +217,8 @@ function parseTaskList(content: any[], context: string): ExistingCriterion[] {
               index,
               criteria: criteriaLine,
               source: metadata.source || 'Unknown',
-              createdDate: metadata.createdDate || new Date().toISOString(),
-              updatedDate: metadata.updatedDate || new Date().toISOString(),
+              createdDate: metadata.createdDate || getCurrentTimestamp(),
+              updatedDate: metadata.updatedDate || getCurrentTimestamp(),
               verified: state === 'DONE',
               author: metadata.author || 'Unknown',
             });
@@ -276,8 +277,8 @@ function extractMetadataFromText(text: string): {
   return {
     source: sourceMatch ? `https://abrigo.atlassian.net/browse/${sourceMatch[1]}` : undefined,
     author: authorMatch ? authorMatch[1].trim() : undefined,
-    createdDate: createdMatch ? `${createdMatch[1]}T00:00:00.000+0000` : undefined,
-    updatedDate: updatedMatch ? `${updatedMatch[1]}T00:00:00.000+0000` : undefined,
+    createdDate: createdMatch ? createTimestampFromDate(createdMatch[1]) : undefined,
+    updatedDate: updatedMatch ? createTimestampFromDate(updatedMatch[1]) : undefined,
   };
 }
 
@@ -288,7 +289,7 @@ function extractMetadataFromText(text: string): {
 function mergeCriteria(existing: ExistingCriterion[], newCriteria: AcceptanceCriterion[]): MergedCriterion[] {
   const merged: MergedCriterion[] = [];
   const usedIndices = new Set<number>();
-  const now = new Date().toISOString();
+  const now = getCurrentTimestamp();
 
   // First, add all existing criteria
   for (const existingCriterion of existing) {

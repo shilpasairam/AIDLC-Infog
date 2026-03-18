@@ -8,6 +8,33 @@
 import { z } from 'zod';
 
 /**
+ * Normalize date format from Jira format (+0000) to ISO 8601 (Z)
+ * Handles both formats for backward compatibility
+ */
+function normalizeDateFormat(date: string): string {
+  // Convert +0000 to Z for ISO 8601 compliance
+  return date.replace(/\+0000$/, 'Z');
+}
+
+/**
+ * Custom datetime validator that accepts both +0000 and Z formats
+ */
+const flexibleDatetime = z.string().transform((val, ctx) => {
+  const normalized = normalizeDateFormat(val);
+  const parsed = z.string().datetime().safeParse(normalized);
+
+  if (!parsed.success) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Date must be in ISO 8601 format (e.g., 2025-12-01T17:49:20.340Z or 2025-12-01T17:49:20.340+0000)',
+    });
+    return z.NEVER;
+  }
+
+  return normalized;
+});
+
+/**
  * Schema for a single Acceptance Criterion
  * Used in step 2 (extract) output
  */
@@ -24,12 +51,8 @@ export const AcceptanceCriterionSchema = z.object({
       (val) => /https:\/\/abrigo\.atlassian\.net\/browse\/[A-Z]+-\d+/.test(val),
       'Source must be a valid Jira ticket URL'
     ),
-  createdDate: z.string()
-    .datetime({ message: 'Created date must be ISO 8601 format' })
-    .optional(),
-  updatedDate: z.string()
-    .datetime({ message: 'Updated date must be ISO 8601 format' })
-    .optional(),
+  createdDate: flexibleDatetime.optional(),
+  updatedDate: flexibleDatetime.optional(),
   verified: z.boolean()
     .optional()
     .default(false),
@@ -62,10 +85,8 @@ export const MergedCriterionSchema = z.object({
     .min(10, 'Acceptance criteria must be at least 10 characters'),
   source: z.string()
     .url('Source must be a valid URL'),
-  createdDate: z.string()
-    .datetime({ message: 'Created date must be ISO 8601 format' }),
-  updatedDate: z.string()
-    .datetime({ message: 'Updated date must be ISO 8601 format' }),
+  createdDate: flexibleDatetime,
+  updatedDate: flexibleDatetime,
   verified: z.boolean(),
   author: z.string()
     .min(1, 'Author must not be empty'),

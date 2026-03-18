@@ -43,6 +43,9 @@ jobs:
           echo "//artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/:email=${NPM_EMAIL}" >> ~/.npmrc
           echo "//artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/:always-auth=true" >> ~/.npmrc
 
+      - name: Run tests
+        run: npm test
+
       - name: Build package
         run: npm run build
 
