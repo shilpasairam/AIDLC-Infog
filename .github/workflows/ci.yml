@@ -13,7 +13,7 @@ jobs:
     name: Test
     runs-on: [self-hosted, linux, general-runner-x86]
     container:
-      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:18.12.1
+      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:20
       env:
         NPM_AUTH: ${{ secrets.NPM_AUTH }}
         NPM_EMAIL: ${{ secrets.NPM_EMAIL }}
@@ -42,7 +42,7 @@ jobs:
     name: Lint
     runs-on: [self-hosted, linux, general-runner-x86]
     container:
-      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:18.12.1
+      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:20
       env:
         NPM_AUTH: ${{ secrets.NPM_AUTH }}
         NPM_EMAIL: ${{ secrets.NPM_EMAIL }}
@@ -68,7 +68,7 @@ jobs:
     name: Test Coverage
     runs-on: [self-hosted, linux, general-runner-x86]
     container:
-      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:18.12.1
+      image: artifactory.abrigo.com/docker.abrigo.internal.virtual/node:20
       env:
         NPM_AUTH: ${{ secrets.NPM_AUTH }}
         NPM_EMAIL: ${{ secrets.NPM_EMAIL }}
@@ -91,7 +91,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Upload coverage reports
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: coverage/
