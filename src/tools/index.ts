@@ -2,7 +2,7 @@ import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolContext } from '@/tools/types.js';
 
 // Import Jira tool definitions
-import { toolDefinition as extractJiraTicket } from '@/tools/jira/tool-extract-jira-ticket.js';
+import { toolDefinition as getJiraTicketRecursive } from '@/tools/jira/tool-get-jira-ticket-recursive.js';
 import { toolDefinition as getJiraTicket } from '@/tools/jira/tool-get-jira-ticket.js';
 
 // Import workflow tool definitions
@@ -20,7 +20,7 @@ import { toolDefinition as readCheckboxVerification } from '@/tools/workflows/to
  */
 const allToolDefinitions: ToolDefinition[] = [
   // Jira tools
-  extractJiraTicket,
+  getJiraTicketRecursive,
   getJiraTicket,
 
   // Workflow tools

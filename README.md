@@ -96,9 +96,9 @@ In Augment Settings → MCP section → **Import from JSON**, paste:
 
 ### Available Tools
 
-#### 1. `extract_jira_ticket`
+#### 1. `get_jira_ticket_recursive`
 
-Extracts complete information from a Jira ticket and its children recursively.
+Gets complete information from a Jira ticket and its children recursively.
 
 **Parameters:**
 - `ticket_key` (required): The Jira ticket key (e.g., "PROJ-123")

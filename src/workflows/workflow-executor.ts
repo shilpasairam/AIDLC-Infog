@@ -1,16 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { WorkflowInitializer, WorkflowType } from '@/workflows/workflow-init.js';
+import { WorkflowStepDefinition, WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
 
-export interface WorkflowStep {
-  name: string;
-  description: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'skipped';
-  output_file: string;
-  depends_on?: string[];
-  completed_at?: string;
-  error?: string;
-}
+export type WorkflowStep = WorkflowStepDefinition;
 
 export interface WorkflowState {
   workflow_type: WorkflowType;
@@ -19,7 +12,7 @@ export interface WorkflowState {
   created_at: string;
   updated_at: string;
   config: Record<string, any>;
-  steps: Record<string, WorkflowStep>;
+  steps: WorkflowStep[];
   metadata: {
     total_steps: number;
     completed_steps: number;
@@ -100,7 +93,7 @@ export class WorkflowExecutor {
    */
   getStepInfo(stepId: string): WorkflowStep {
     const state = this.loadState();
-    const step = state.steps[stepId];
+    const step = state.steps.find(s => s.id === stepId);
 
     if (!step) {
       throw new Error(`Step ${stepId} not found in workflow ${this.jiraId}`);
@@ -132,7 +125,7 @@ export class WorkflowExecutor {
    */
   async beginStep(stepId: string): Promise<StepExecutionContext> {
     const state = this.loadState();
-    const step = state.steps[stepId];
+    const step = state.steps.find(s => s.id === stepId);
 
     if (!step) {
       throw new Error(`Step ${stepId} not found in workflow ${this.jiraId}`);
@@ -141,7 +134,7 @@ export class WorkflowExecutor {
     // Check dependencies
     if (step.depends_on && step.depends_on.length > 0) {
       for (const depStepId of step.depends_on) {
-        const depStep = state.steps[depStepId];
+        const depStep = state.steps.find(s => s.id === depStepId);
         if (!depStep || depStep.status !== 'completed') {
           throw new Error(
             `Cannot start step ${stepId}: dependency ${depStepId} is not completed (status: ${depStep?.status || 'not found'})`
@@ -151,7 +144,7 @@ export class WorkflowExecutor {
     }
 
     // If step is being restarted (was completed or failed), reset all dependent steps to pending
-    if (step.status === 'completed' || step.status === 'failed') {
+    if (step.status === WORKFLOW_STEP_STATUS.COMPLETED || step.status === WORKFLOW_STEP_STATUS.FAILED) {
       this.resetDependentSteps(stepId, state);
     }
 
@@ -180,19 +173,13 @@ export class WorkflowExecutor {
    * This is used when restarting a step to ensure dependent steps are re-executed
    */
   private resetDependentSteps(stepId: string, state: WorkflowState): void {
-    const dependentSteps: string[] = [];
-
     // Find all steps that depend on this step
-    for (const [id, step] of Object.entries(state.steps)) {
-      if (step.depends_on && step.depends_on.includes(stepId)) {
-        dependentSteps.push(id);
-      }
-    }
+    const dependentSteps = state.steps.filter(
+      step => step.depends_on && step.depends_on.includes(stepId)
+    );
 
     // Recursively reset dependent steps
-    for (const depStepId of dependentSteps) {
-      const depStep = state.steps[depStepId];
-
+    for (const depStep of dependentSteps) {
       // Only reset if not already pending
       if (depStep.status !== 'pending') {
         // Reset this step to pending
@@ -200,12 +187,12 @@ export class WorkflowExecutor {
           this.workspaceRoot,
           this.workflowType,
           this.jiraId,
-          depStepId,
+          depStep.id,
           { status: 'pending' }
         );
 
         // Recursively reset steps that depend on this one
-        this.resetDependentSteps(depStepId, state);
+        this.resetDependentSteps(depStep.id, state);
       }
     }
   }
@@ -380,7 +367,7 @@ export class WorkflowExecutor {
   getNextStep(): { stepId: string; step: WorkflowStep } | null {
     const state = this.loadState();
 
-    for (const [stepId, step] of Object.entries(state.steps)) {
+    for (const step of state.steps) {
       if (step.status !== 'pending') {
         continue;
       }
@@ -388,14 +375,14 @@ export class WorkflowExecutor {
       // Check if all dependencies are met
       if (step.depends_on && step.depends_on.length > 0) {
         const allDepsMet = step.depends_on.every(
-          (depId) => state.steps[depId]?.status === 'completed'
+          (depId) => state.steps.find(s => s.id === depId)?.status === WORKFLOW_STEP_STATUS.COMPLETED
         );
         if (!allDepsMet) {
           continue;
         }
       }
 
-      return { stepId, step };
+      return { stepId: step.id, step };
     }
 
     return null;

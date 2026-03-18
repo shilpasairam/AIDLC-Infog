@@ -11,14 +11,8 @@ import {
   type MergedCriterion
 } from '@/workflows/schemas.js';
 import { getCurrentTimestamp, createTimestampFromDate } from '@/utils/date-utils.js';
-
-function getWorkspaceRoot(): string {
-  const workspaceRoot = process.env.WORKSPACE_ROOT;
-  if (!workspaceRoot) {
-    throw new Error('WORKSPACE_ROOT environment variable is not set');
-  }
-  return workspaceRoot;
-}
+import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
+import { discoverWorkflowType } from '@/tools/workflows/workflow-helper.js';
 
 interface ExistingCriterion {
   index: number;
@@ -113,7 +107,8 @@ export const handler: ToolHandler = async (args, context) => {
     );
 
     // Save merged criteria to output file
-    const outputPath = path.join(workspaceRoot, '.fincrimes-mcp-workflows', 'ac-refinement', jiraId, 'analysis', 'merged-acceptance-criteria.json');
+    const workflowType = discoverWorkflowType(workspaceRoot, jiraId);
+    const outputPath = path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'analysis', 'merged-acceptance-criteria.json');
     const outputDir = path.dirname(outputPath);
     if (!fs.existsSync(outputDir)) {
       fs.mkdirSync(outputDir, { recursive: true });

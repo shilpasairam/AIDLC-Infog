@@ -1,6 +1,9 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
+import { discoverWorkflowType } from '@/tools/workflows/workflow-helper.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
+import * as path from 'path';
 
 /**
  * Tool: get_workflow_status
@@ -29,26 +32,27 @@ export const handler: ToolHandler = async (args, context) => {
     throw new Error('jira_id is required');
   }
 
-  const state = context.workflowInitializer.loadWorkflowState(workspaceRoot, 'ac-refinement', jiraId);
+  const workflowType = discoverWorkflowType(workspaceRoot, jiraId);
+  const state = context.workflowInitializer.loadWorkflowState(workspaceRoot, workflowType, jiraId);
 
   if (!state) {
     throw new Error(`No workflow found for ${jiraId}. Initialize a workflow first using initialize_workflow.`);
   }
 
   const completedSteps = Object.entries(state.steps)
-    .filter(([_, step]: [string, any]) => step.status === 'completed')
+    .filter(([_, step]: [string, any]) => step.status === WORKFLOW_STEP_STATUS.COMPLETED)
     .map(([id, step]: [string, any]) => `  ✅ ${id}: ${step.name}`);
 
   const inProgressSteps = Object.entries(state.steps)
-    .filter(([_, step]: [string, any]) => step.status === 'in_progress')
+    .filter(([_, step]: [string, any]) => step.status === WORKFLOW_STEP_STATUS.IN_PROGRESS)
     .map(([id, step]: [string, any]) => `  🔄 ${id}: ${step.name}`);
 
   const pendingSteps = Object.entries(state.steps)
-    .filter(([_, step]: [string, any]) => step.status === 'pending')
+    .filter(([_, step]: [string, any]) => step.status === WORKFLOW_STEP_STATUS.PENDING)
     .map(([id, step]: [string, any]) => `  ⏳ ${id}: ${step.name}`);
 
   const failedSteps = Object.entries(state.steps)
-    .filter(([_, step]: [string, any]) => step.status === 'failed')
+    .filter(([_, step]: [string, any]) => step.status === WORKFLOW_STEP_STATUS.FAILED)
     .map(([id, step]: [string, any]) => `  ❌ ${id}: ${step.name}${step.error ? ` (${step.error})` : ''}`);
 
   return {
@@ -63,7 +67,7 @@ export const handler: ToolHandler = async (args, context) => {
               (inProgressSteps.length > 0 ? `In Progress:\n${inProgressSteps.join('\n')}\n\n` : '') +
               (pendingSteps.length > 0 ? `Pending Steps:\n${pendingSteps.join('\n')}\n\n` : '') +
               (failedSteps.length > 0 ? `Failed Steps:\n${failedSteps.join('\n')}\n\n` : '') +
-              `\nFull state: ${workspaceRoot}/.fincrimes-mcp-workflows/ac-refinement/${jiraId}/workflow-state.json`,
+              `\nFull state: ${path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'workflow-state.json')}`,
       },
     ],
   };

@@ -1,7 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { WorkflowExecutor } from '@/workflows/workflow-executor.js';
+import { createWorkflowExecutor } from '@/tools/workflows/workflow-helper.js';
 
 /**
  * Tool: begin_workflow_step
@@ -23,7 +23,7 @@ export const tool: Tool = {
       },
       step_id: {
         type: 'string',
-        description: 'Step ID (e.g., 1_extract_jira, 2_extract_acceptance_criteria)',
+        description: 'Step ID (e.g., extract_jira, extract_acceptance_criteria)',
       },
     },
     required: ['jira_id', 'step_id'],
@@ -39,7 +39,7 @@ export const handler: ToolHandler = async (args) => {
     throw new Error('jira_id and step_id are required');
   }
 
-  const executor = new WorkflowExecutor(workspaceRoot, 'ac-refinement', jiraId);
+  const executor = createWorkflowExecutor(workspaceRoot, jiraId);
   const stepContext = await executor.beginStep(stepId);
 
   return {

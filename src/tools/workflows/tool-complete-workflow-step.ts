@@ -1,7 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { WorkflowExecutor } from '@/workflows/workflow-executor.js';
+import { createWorkflowExecutor } from '@/tools/workflows/workflow-helper.js';
 
 /**
  * Tool: complete_workflow_step
@@ -37,7 +37,7 @@ export const handler: ToolHandler = async (args) => {
     throw new Error('jira_id and step_id are required');
   }
 
-  const executor = new WorkflowExecutor(workspaceRoot, 'ac-refinement', jiraId);
+  const executor = createWorkflowExecutor(workspaceRoot, jiraId);
   const paths = executor.getOutputPath(stepId);
 
   // Create a minimal context for completeStep
@@ -46,7 +46,7 @@ export const handler: ToolHandler = async (args) => {
     stepInfo: executor.getStepInfo(stepId),
     outputPath: paths.relative,
     fullOutputPath: paths.absolute,
-    workflowDir: workspaceRoot + '/.fincrimes-mcp-workflows/ac-refinement/' + jiraId,
+    workflowDir: executor['workflowDir'], // Access the workflow directory from executor
   };
 
   const state = await executor.completeStep(stepContext);

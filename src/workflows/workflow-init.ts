@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { generateWorkflowState } from '@/workflows/templates/template-registry.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/workflow-step-types.js';
 
 export type WorkflowType = 'ac-refinement';
 
@@ -40,27 +42,28 @@ export class WorkflowInitializer {
     // Create directory structure
     this.createDirectoryStructure(syncDir, workflowType);
 
-    // Template replacements
+    // Generate workflow state from TypeScript template
+    const workflowState = generateWorkflowState(workflowType, {
+      jiraId,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+
+    // Write workflow state to file
+    const workflowStatePath = path.join(syncDir, 'workflow-state.json');
+    fs.writeFileSync(
+      workflowStatePath,
+      JSON.stringify(workflowState, null, 2),
+      'utf-8'
+    );
+
+    // Template replacements for README
     const replacements = {
       '{{WORKFLOW_ID}}': workflowId,
       '{{JIRA_ID}}': jiraId,
       '{{CREATED_AT}}': timestamp,
       '{{UPDATED_AT}}': timestamp
     };
-
-    // Copy and process workflow template
-    const workflowTemplatePath = path.join(
-      this.templateDir,
-      `${workflowType}.template.json`
-    );
-
-    const workflowStatePath = path.join(syncDir, 'workflow-state.json');
-
-    this.processTemplate(
-      workflowTemplatePath,
-      workflowStatePath,
-      replacements
-    );
 
     // Process README template
     this.processTemplate(
@@ -145,21 +148,21 @@ export class WorkflowInitializer {
     const statePath = path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'workflow-state.json');
     const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
 
-    if (state.steps[stepId]) {
-      Object.assign(state.steps[stepId], updates);
+    const step = state.steps.find((s: any) => s.id === stepId);
+    if (step) {
+      Object.assign(step, updates);
 
       // When resetting to pending, remove completed_at and error fields
-      if (updates.status === 'pending') {
-        delete state.steps[stepId].completed_at;
-        delete state.steps[stepId].error;
+      if (updates.status === WORKFLOW_STEP_STATUS.PENDING) {
+        delete step.completed_at;
+        delete step.error;
       }
 
       state.updated_at = new Date().toISOString();
 
       // Update metadata
-      const steps = Object.values(state.steps) as any[];
-      state.metadata.completed_steps = steps.filter(s => s.status === 'completed').length;
-      state.metadata.pending_steps = steps.filter(s => s.status === 'pending').length;
+      state.metadata.completed_steps = state.steps.filter((s: any) => s.status === WORKFLOW_STEP_STATUS.COMPLETED).length;
+      state.metadata.pending_steps = state.steps.filter((s: any) => s.status === WORKFLOW_STEP_STATUS.PENDING).length;
       state.metadata.progress_percentage = Math.round(
         (state.metadata.completed_steps / state.metadata.total_steps) * 100
       );
