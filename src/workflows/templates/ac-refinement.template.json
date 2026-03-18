@@ -15,17 +15,24 @@
       "output_file": "raw/{{JIRA_ID}}.json"
     },
     "2_extract_acceptance_criteria": {
-      "name": "Extract All Acceptance Criteria",
-      "description": "Parse and extract acceptance criteria from all tickets",
+      "name": "Extract and Format Acceptance Criteria",
+      "description": "Parse and extract acceptance criteria from all tickets, then convert each to Given-When-Then format.\n\nFormat:\nGiven [initial context]\nWhen [action occurs]\nThen [expected outcome]\n\nExample:\nGiven a user is logged in\nWhen the user clicks the \"Download Report\" button\nThen the report should be downloaded as a PDF\n\nOutput format: {\"acceptanceCriteria\": [{\"criteria\": \"Given...\\nWhen...\\nThen...\", \"source\": \"Full Jira URL or source location\"}]}\n\nThe 'criteria' field should contain ONLY the formatted Given-When-Then text.\nThe 'source' field should be the FULL Jira URL where the AC came from (e.g., 'https://abrigo.atlassian.net/browse/BAMC-8902' for epic, 'https://abrigo.atlassian.net/browse/BAMC-9343' for child ticket, or 'source code' if derived from implementation).",
       "status": "pending",
       "output_file": "analysis/acceptance-criteria.json",
       "depends_on": ["1_extract_jira"]
+    },
+    "3_publish_acceptance_criteria": {
+      "name": "Publish Acceptance Criteria to Jira",
+      "description": "Publish the formatted acceptance criteria back to the Jira ticket's Acceptance Criteria field in table format.\n\nThe table will have 3 columns:\n- # (Index number)\n- Acceptance Criteria (Given-When-Then formatted text)\n- Source (Full Jira URL where the AC originated)\n\nThis updates the customfield_10118 (Acceptance Criteria) field in Jira.",
+      "status": "pending",
+      "output_file": "generated/publish-result.json",
+      "depends_on": ["2_extract_acceptance_criteria"]
     }
   },
   "metadata": {
-    "total_steps": 2,
+    "total_steps": 3,
     "completed_steps": 0,
-    "pending_steps": 2,
+    "pending_steps": 3,
     "progress_percentage": 0
   }
 }

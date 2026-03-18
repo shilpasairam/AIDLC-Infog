@@ -232,6 +232,96 @@ export class JiraClient {
   }
 
   /**
+   * Update the Acceptance Criteria field for a Jira ticket in table format
+   * @param ticketKey - The Jira ticket key (e.g., BAMC-8902)
+   * @param acceptanceCriteria - Array of acceptance criteria objects with criteria and source
+   */
+  async updateAcceptanceCriteria(
+    ticketKey: string,
+    acceptanceCriteria: Array<{ criteria: string; source: string }>
+  ): Promise<void> {
+    try {
+      // Create table rows from structured data
+      const tableRows = acceptanceCriteria.map((ac, index) => ({
+        cells: [
+          // Index column
+          [{ type: 'paragraph', content: [{ type: 'text', text: `${index + 1}` }] }],
+          // Criteria column (Given-When-Then text)
+          [{ type: 'paragraph', content: [{ type: 'text', text: ac.criteria }] }],
+          // Source column
+          [{ type: 'paragraph', content: [{ type: 'text', text: ac.source }] }],
+        ],
+      }));
+
+      // Create ADF table structure
+      const adfContent = {
+        version: 1,
+        type: 'doc',
+        content: [
+          {
+            type: 'table',
+            attrs: {
+              isNumberColumnEnabled: false,
+              layout: 'default',
+            },
+            content: [
+              // Header row
+              {
+                type: 'tableRow',
+                content: [
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: '#', marks: [{ type: 'strong' }] }] }],
+                  },
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Acceptance Criteria', marks: [{ type: 'strong' }] }] }],
+                  },
+                  {
+                    type: 'tableHeader',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Source', marks: [{ type: 'strong' }] }] }],
+                  },
+                ],
+              },
+              // Data rows
+              ...tableRows.map(row => ({
+                type: 'tableRow',
+                content: row.cells.map(cellContent => ({
+                  type: 'tableCell',
+                  content: cellContent,
+                })),
+              })),
+            ],
+          },
+        ],
+      };
+
+      // Update the ticket with the new acceptance criteria
+      await this.client.put(`/issue/${ticketKey}`, {
+        fields: {
+          customfield_10118: adfContent, // Acceptance Criteria field
+        },
+      });
+
+      console.error(`Successfully updated acceptance criteria for ${ticketKey} with ${acceptanceCriteria.length} items in table format`);
+    } catch (error: any) {
+      const statusCode = error.response?.status;
+      const statusText = error.response?.statusText;
+      const errorData = error.response?.data;
+
+      let errorMessage = `Failed to update acceptance criteria for ${ticketKey}: ${error.message}`;
+      if (statusCode) {
+        errorMessage += ` (HTTP ${statusCode}${statusText ? ' ' + statusText : ''})`;
+      }
+      if (errorData) {
+        errorMessage += `\nResponse: ${JSON.stringify(errorData, null, 2)}`;
+      }
+
+      throw new Error(errorMessage);
+    }
+  }
+
+  /**
    * Format extracted ticket as readable text
    */
   formatTicket(ticket: ExtractedTicket, indent: string = ''): string {

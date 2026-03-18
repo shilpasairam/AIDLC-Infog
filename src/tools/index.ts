@@ -13,6 +13,7 @@ import { toolDefinition as beginWorkflowStep } from './workflows/tool-begin-work
 import { toolDefinition as completeWorkflowStep } from './workflows/tool-complete-workflow-step.js';
 import { toolDefinition as failWorkflowStep } from './workflows/tool-fail-workflow-step.js';
 import { toolDefinition as getStepOutputPath } from './workflows/tool-get-step-output-path.js';
+import { toolDefinition as publishAcceptanceCriteria } from './workflows/tool-publish-acceptance-criteria.js';
 
 /**
  * All available tool definitions
@@ -30,6 +31,7 @@ const allToolDefinitions: ToolDefinition[] = [
   completeWorkflowStep,
   failWorkflowStep,
   getStepOutputPath,
+  publishAcceptanceCriteria,
 ];
 
 /**

@@ -63,7 +63,7 @@ The server should start without errors. Press Ctrl+C to stop.
 4. Scroll to the **MCP** section
 5. Click the **+** button to add a new MCP server
 6. Fill in the configuration:
-   - **Name**: `jira-ticket-extractor`
+   - **Name**: `fincrimes-mcp-workflows`
    - **Command**: `node`
    - **Args**: Add each argument separately:
      - Click "+ Add arg" and enter the full path to `dist/index.js`
@@ -87,7 +87,7 @@ The server should start without errors. Press Ctrl+C to stop.
 ```json
 {
   "mcpServers": {
-    "jira-ticket-extractor": {
+    "fincrimes-mcp-workflows": {
       "command": "node",
       "args": ["C:\\Repos\\subin-poc-mcp\\dist\\index.js"],
       "env": {

@@ -1,7 +1,7 @@
 {
-  "name": "jira-ticket-extractor-mcp",
+  "name": "fincrimes-mcp-workflows",
   "version": "1.0.0",
-  "description": "MCP server for extracting Jira tickets and their children recursively",
+  "description": "FinCrimes MCP Workflows - MCP server for Jira ticket extraction and workflow automation",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

@@ -50,7 +50,7 @@ const toolContext: ToolContext = {
 // Create MCP server
 const server = new Server(
   {
-    name: 'jira-ticket-extractor',
+    name: 'fincrimes-mcp-workflows',
     version: '1.0.0',
   },
   {

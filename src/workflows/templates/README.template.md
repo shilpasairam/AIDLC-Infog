@@ -33,9 +33,8 @@ Or run a specific step:
 ├── workflow-state.json                # Workflow progress tracker
 ├── raw/                               # Step 1: Raw Jira extractions
 │   └── {{JIRA_ID}}.json              # Complete ticket data with ACs
-├── analysis/                          # Steps 2-3: AC analysis
-│   ├── ac-extraction.json            # All ACs extracted
-│   └── ac-quality-report.json        # Quality assessment
+├── analysis/                          # Step 2: AC analysis
+│   └── acceptance-criteria.json      # ACs in Given-When-Then format
 └── generated/                         # Steps 4+: Generated artifacts
     ├── ac-improvements/              # Suggested improvements
     │   └── {{JIRA_ID}}-suggestions.md

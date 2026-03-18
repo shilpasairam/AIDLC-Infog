@@ -1,6 +1,6 @@
-# Jira Ticket Extractor MCP Server
+# FinCrimes MCP Workflows
 
-A Model Context Protocol (MCP) server that extracts complete information from Jira tickets, including all child tickets recursively. This tool is perfect for getting a comprehensive view of complex Jira ticket hierarchies.
+A Model Context Protocol (MCP) server that provides Jira ticket extraction and workflow automation capabilities. This tool extracts complete information from Jira tickets, including all child tickets recursively, and supports automated workflows for acceptance criteria refinement and more.
 
 ## Features
 
@@ -64,7 +64,7 @@ Add this server to Augment Code in VS Code.
 2. Open Augment Settings (gear icon in Augment panel)
 3. Go to MCP section → Click **+** button
 4. Configure:
-   - **Name**: `jira-ticket-extractor`
+   - **Name**: `fincrimes-mcp-workflows`
    - **Command**: `node`
    - **Args**: Full path to `dist/index.js`
    - **Environment Variables**: Add your Jira credentials (see `.env.example`)
@@ -77,7 +77,7 @@ In Augment Settings → MCP section → **Import from JSON**, paste:
 ```json
 {
   "mcpServers": {
-    "jira-ticket-extractor": {
+    "fincrimes-mcp-workflows": {
       "command": "node",
       "args": ["C:\\full\\path\\to\\subin-poc-mcp\\dist\\index.js"],
       "env": {
