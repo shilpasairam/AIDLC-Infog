@@ -14,7 +14,7 @@ Read \`raw/jira-context.json\` and use codebase-retrieval to find:
 - Backend: Controllers, services, repositories, entities, DTOs that need changes
 - Shared: Utilities, constants, validators that need changes
 
-**Focus**: Only components that will be **modified or created** for this ticket.
+**Focus**: Only components that will be **modified or created** or **absolutely related existing components** for this ticket.
 
 ## Step 2: Extract Business Rules & Constraints
 For each component found, use \`view\` tool to extract:
@@ -46,215 +46,39 @@ Identify components that will be **affected** but not directly modified:
 - API consumers that may break
 - Database queries that may be impacted
 
-## Step 7: Create Output File
-Create a comprehensive JSON output file with the following structure:
+## Step 5: Create Output File
+Output JSON structure:
 
 {
-  "overview": {
-    "jiraTicketAnalyzed": true,
-    "totalFrontendComponents": 0,
-    "totalBackendComponents": 0,
-    "totalApiEndpoints": 0,
-    "totalDatabaseEntities": 0,
-    "analysisDate": "ISO date string"
+  "componentsToChange": {
+    "frontend": [{"path": "string", "name": "string", "changeType": "modify/create"}],
+    "backend": [{"path": "string", "name": "string", "changeType": "modify/create", "endpoints": ["GET /api/..."]}],
+    "shared": [{"path": "string", "name": "string", "changeType": "modify/create"}]
   },
-  "frontendComponents": {
-    "vueComponents": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "props": ["prop1", "prop2"],
-        "events": ["event1", "event2"],
-        "childComponents": ["Child1", "Child2"],
-        "composablesUsed": ["useComposable1", "useComposable2"]
-      }
-    ],
-    "composables": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "stateManaged": "string",
-        "usedBy": ["Component1", "Component2"]
-      }
-    ],
-    "routes": [
-      {
-        "path": "string",
-        "name": "string",
-        "component": "string",
-        "purpose": "string"
-      }
-    ],
-    "types": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "properties": ["prop1: type1", "prop2: type2"]
-      }
-    ]
+  "businessRules": {
+    "validation": [{"field": "string", "rule": "string", "location": "file:line"}],
+    "authorization": [{"action": "string", "rule": "string", "location": "file:line"}],
+    "calculations": [{"description": "string", "location": "file:line"}]
   },
-  "backendComponents": {
-    "controllers": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "endpoints": [
-          {
-            "method": "GET/POST/PUT/DELETE",
-            "route": "string",
-            "purpose": "string"
-          }
-        ]
-      }
-    ],
-    "services": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "keyMethods": [
-          {
-            "name": "string",
-            "signature": "string",
-            "purpose": "string"
-          }
-        ]
-      }
-    ],
-    "repositories": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "keyMethods": [
-          {
-            "name": "string",
-            "signature": "string",
-            "purpose": "string"
-          }
-        ]
-      }
-    ],
-    "entities": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "properties": ["prop1: type1", "prop2: type2"],
-        "relationships": ["HasMany: Entity1", "BelongsTo: Entity2"]
-      }
-    ],
-    "dtos": [
-      {
-        "path": "string",
-        "name": "string",
-        "type": "Request/Response",
-        "purpose": "string",
-        "properties": ["prop1: type1", "prop2: type2"],
-        "validationRules": ["rule1", "rule2"]
-      }
-    ]
-  },
-  "sharedCode": {
-    "utilities": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "keyFunctions": ["function1", "function2"]
-      }
-    ],
-    "constants": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "values": ["value1", "value2"]
-      }
-    ],
-    "validators": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "rules": ["rule1", "rule2"]
-      }
-    ],
-    "mappers": [
-      {
-        "path": "string",
-        "name": "string",
-        "purpose": "string",
-        "transformations": ["from -> to"]
-      }
-    ]
-  },
-  "configuration": {
-    "dependencyInjection": [
-      {
-        "service": "string",
-        "registrationLocation": "file:line",
-        "lifetime": "Singleton/Scoped/Transient"
-      }
-    ],
-    "migrations": [
-      {
-        "path": "string",
-        "name": "string",
-        "changes": "string"
-      }
-    ],
-    "permissions": [
-      {
-        "name": "string",
-        "location": "file:line",
-        "purpose": "string"
-      }
-    ]
-  },
-  "dependencies": {
-    "componentDependencies": [
-      {
-        "component": "string",
-        "dependsOn": ["Component1", "Component2"],
-        "usedBy": ["Component3", "Component4"]
-      }
-    ],
-    "notes": [
-      "Notable patterns or architectural decisions",
-      "Missing or unclear components",
-      "Deprecated or legacy code found",
-      "Potential areas of concern"
-    ]
-  },
-  "summary": {
-    "totalFrontendComponents": 0,
-    "totalBackendComponents": 0,
-    "totalApiEndpoints": 0,
-    "totalDatabaseEntities": 0,
-    "totalSharedUtilities": 0,
-    "missingComponents": ["Component1", "Component2"],
-    "notablePatterns": ["Pattern1", "Pattern2"]
-  }
+  "existingBehaviorToPreserve": [
+    {"behavior": "string", "location": "file:line", "reason": "why it must be preserved"}
+  ],
+  "technicalConstraints": [
+    {"type": "performance/security/data", "constraint": "string", "location": "file:line"}
+  ],
+  "similarPatterns": [
+    {"pattern": "string", "location": "file:line", "howToReuse": "string"}
+  ],
+  "impactedComponents": [
+    {"component": "string", "path": "string", "impactReason": "why it's affected"}
+  ]
 }
 
-## Important Notes
-- **Identify ONLY**: Do not analyze test coverage or create tests
-- **Be Comprehensive**: Search thoroughly using codebase-retrieval
-- **Document Relationships**: Note dependencies between components
-- **Note Uncertainties**: If you're unsure if a component is related, include it with a note
-- **No Assumptions**: Only document components you can verify exist in the codebase
-- **Save as JSON**: The output must be valid JSON that can be parsed programmatically
-
-## Key Success Criteria
-1. ✅ All components mentioned in Jira are identified in the codebase
-2. ✅ All related components are discovered through codebase-retrieval
-3. ✅ Dependencies between components are documented
-4. ✅ API endpoints and database entities are fully cataloged
-5. ✅ Output provides complete codebase context for acceptance criteria generation`;
+## Success Criteria
+1. ✅ Focus on what's **changing**, not everything
+2. ✅ Extract all validation rules and business logic
+3. ✅ Identify existing behavior that must be preserved
+4. ✅ Find similar patterns for consistency
+5. ✅ List impacted components for testing`;
 
 
