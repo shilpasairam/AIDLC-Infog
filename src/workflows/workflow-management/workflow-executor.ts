@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { WorkflowInitializer, WorkflowType } from '@/workflows/workflow-init.js';
+import { WorkflowInitializer, WorkflowType } from '@/workflows/workflow-management/workflow-initializer.js';
 import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
 import { WorkflowState, WorkflowStep, StepExecutionContext } from '@/workflows/types/workflow-state.js';
 

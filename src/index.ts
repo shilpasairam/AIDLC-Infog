@@ -9,7 +9,7 @@ import {
 import dotenv from 'dotenv';
 import { JiraClient } from '@/clients/jira-client.js';
 import { createJiraConfigFromEnv } from '@/clients/jira-client-config-factory.js';
-import { WorkflowInitializer } from '@/workflows/workflow-init.js';
+import { WorkflowInitializer } from '@/workflows/workflow-management/workflow-initializer.js';
 import { getAllTools, executeTool, ToolContext } from '@/tools/index.js';
 import { REQUIRED_ENV_VARS } from '@/config/env-variables.js';
 

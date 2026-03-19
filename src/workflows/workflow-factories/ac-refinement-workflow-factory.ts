@@ -1,4 +1,4 @@
-import { WorkflowState } from '@/workflows/workflow-executor.js';
+import { WorkflowState } from '@/workflows/workflow-management/workflow-executor.js';
 import { WORKFLOW_TYPES } from '@/workflows/types/workflow-types.js';
 import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
 import { WorkflowFactoryContext } from '@/workflows/types/workflow-factory-context.js';
