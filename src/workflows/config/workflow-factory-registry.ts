@@ -2,7 +2,7 @@ import { WorkflowState } from '@/workflows/workflow-executor.js';
 import { WorkflowType } from '@/workflows/workflow-init.js';
 import { WORKFLOW_TYPES } from '@/workflows/types/workflow-types.js';
 import { WorkflowFactoryContext } from '@/workflows/types/workflow-factory-context.js';
-import { createAcRefinementWorkflow } from './ac-refinement-workflow-factory.js';
+import { createAcRefinementWorkflow } from '@/workflows/workflow-factories/ac-refinement-workflow-factory.js';
 
 /**
  * Workflow factory function type

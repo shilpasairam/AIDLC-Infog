@@ -1,8 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import { generateWorkflowState } from '@/workflows/templates/workflow-factory-registry.js';
+import { generateWorkflowState } from '@/workflows/config/workflow-factory-registry.js';
 import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
 
 export type WorkflowType = 'ac-refinement';
@@ -16,13 +14,8 @@ export interface WorkflowConfig {
 }
 
 export class WorkflowInitializer {
-  private templateDir: string;
-
   constructor() {
-    // Get the directory of the current module
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = dirname(__filename);
-    this.templateDir = path.join(__dirname, 'templates');
+    // No initialization needed
   }
 
   /**
@@ -35,7 +28,6 @@ export class WorkflowInitializer {
       workflowType = 'ac-refinement'
     } = config;
 
-    const workflowId = `${jiraId.toLowerCase()}-${workflowType}`;
     const timestamp = new Date().toISOString();
     const syncDir = path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId);
 
@@ -55,21 +47,6 @@ export class WorkflowInitializer {
       workflowStatePath,
       JSON.stringify(workflowState, null, 2),
       'utf-8'
-    );
-
-    // Template replacements for README
-    const replacements = {
-      '{{WORKFLOW_ID}}': workflowId,
-      '{{JIRA_ID}}': jiraId,
-      '{{CREATED_AT}}': timestamp,
-      '{{UPDATED_AT}}': timestamp
-    };
-
-    // Process README template
-    this.processTemplate(
-      path.join(this.templateDir, 'README.template.md'),
-      path.join(syncDir, 'README.md'),
-      replacements
     );
 
     return syncDir;
@@ -103,26 +80,6 @@ export class WorkflowInitializer {
       }
     });
   }
-
-  /**
-   * Process template file with replacements
-   */
-  private processTemplate(
-    templatePath: string,
-    outputPath: string,
-    replacements: Record<string, string>
-  ): void {
-    let content = fs.readFileSync(templatePath, 'utf-8');
-    
-    // Replace all placeholders
-    Object.entries(replacements).forEach(([key, value]) => {
-      content = content.replace(new RegExp(key, 'g'), value);
-    });
-
-    fs.writeFileSync(outputPath, content, 'utf-8');
-  }
-
-
 
   /**
    * Load existing workflow state
