@@ -12,7 +12,6 @@ import { toolDefinition as workflowStateBeginStep } from '@/orchestration/workfl
 import { toolDefinition as workflowStateCompleteStep } from '@/orchestration/workflows/tools/tool-workflow-state--complete-step.js';
 import { toolDefinition as workflowStateFailStep } from '@/orchestration/workflows/tools/tool-workflow-state--fail-step.js';
 import { toolDefinition as jiraPublishAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
-import { toolDefinition as jiraMergeAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-jira--merge-acceptance-criteria.js';
 import { toolDefinition as jiraReadCheckboxVerification } from '@/orchestration/workflows/tools/tool-jira--read-checkbox-verification.js';
 
 /**
@@ -29,7 +28,6 @@ const allToolDefinitions: ToolDefinition[] = [
   workflowStateBeginStep,
   workflowStateCompleteStep,
   workflowStateFailStep,
-  jiraMergeAcceptanceCriteria,
   jiraPublishAcceptanceCriteria,
   jiraReadCheckboxVerification,
 ];

@@ -8,33 +8,6 @@
 import { z } from 'zod';
 
 /**
- * Normalize date format from Jira format (+0000) to ISO 8601 (Z)
- * Handles both formats for backward compatibility
- */
-function normalizeDateFormat(date: string): string {
-  // Convert +0000 to Z for ISO 8601 compliance
-  return date.replace(/\+0000$/, 'Z');
-}
-
-/**
- * Custom datetime validator that accepts both +0000 and Z formats
- */
-const flexibleDatetime = z.string().transform((val, ctx) => {
-  const normalized = normalizeDateFormat(val);
-  const parsed = z.string().datetime().safeParse(normalized);
-
-  if (!parsed.success) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Date must be in ISO 8601 format (e.g., 2025-12-01T17:49:20.340Z or 2025-12-01T17:49:20.340+0000)',
-    });
-    return z.NEVER;
-  }
-
-  return normalized;
-});
-
-/**
  * Schema for a single Acceptance Criterion (simplified format)
  * Used in normalized output for publishing
  */
@@ -67,61 +40,9 @@ export const ExtractedAcceptanceCriteriaSchema = z.object({
 export type ExtractedAcceptanceCriteria = z.infer<typeof ExtractedAcceptanceCriteriaSchema>;
 
 /**
- * Schema for a merged acceptance criterion
- * Used in step 3 (merge) output
+ * Schema for publish input (simplified - only accepts extracted format)
  */
-export const MergedCriterionSchema = z.object({
-  index: z.number()
-    .int('Index must be an integer')
-    .positive('Index must be positive'),
-  criteria: z.string()
-    .min(10, 'Acceptance criteria must be at least 10 characters'),
-  source: z.string()
-    .url('Source must be a valid URL'),
-  createdDate: flexibleDatetime,
-  updatedDate: flexibleDatetime,
-  verified: z.boolean(),
-  author: z.string()
-    .min(1, 'Author must not be empty'),
-  status: z.enum(['existing', 'new', 'updated']),
-});
-
-export type MergedCriterion = z.infer<typeof MergedCriterionSchema>;
-
-/**
- * Schema for the output of step 3 (merge acceptance criteria)
- */
-export const MergedAcceptanceCriteriaSchema = z.object({
-  jiraId: z.string()
-    .regex(/^[A-Z]+-\d+$/, 'Jira ID must be in format PROJECT-123'),
-  totalCriteria: z.number()
-    .int()
-    .nonnegative(),
-  verifiedCount: z.number()
-    .int()
-    .nonnegative(),
-  existingCount: z.number()
-    .int()
-    .nonnegative(),
-  newCount: z.number()
-    .int()
-    .nonnegative(),
-  updatedCount: z.number()
-    .int()
-    .nonnegative(),
-  mergedCriteria: z.array(MergedCriterionSchema)
-    .min(1, 'Must have at least one merged criterion'),
-});
-
-export type MergedAcceptanceCriteria = z.infer<typeof MergedAcceptanceCriteriaSchema>;
-
-/**
- * Schema for publish input (accepts either extracted or merged format)
- */
-export const PublishInputSchema = z.union([
-  ExtractedAcceptanceCriteriaSchema,
-  MergedAcceptanceCriteriaSchema,
-]);
+export const PublishInputSchema = ExtractedAcceptanceCriteriaSchema;
 
 export type PublishInput = z.infer<typeof PublishInputSchema>;
 
