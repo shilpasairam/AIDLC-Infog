@@ -13,17 +13,18 @@ export type { WorkflowState, WorkflowStep, StepExecutionContext };
  * 
  * Usage:
  * ```typescript
- * const executor = new WorkflowExecutor(workspaceRoot, 'ac-refinement', 'BAMC-8902');
- * 
+ * const executor = new WorkflowExecutor(workspaceRoot, workflowType, jiraId);
+ *
  * // Begin a step - automatically marks as in_progress and returns output path
- * const context = await executor.beginStep('1_extract_jira');
- * 
+ * // Use the exact step ID from the workflow definition (e.g., 'extract_jira', 'process_data')
+ * const context = await executor.beginStep(stepId);
+ *
  * // Execute your logic
- * const data = await extractJiraData();
- * 
+ * const data = await performStepLogic();
+ *
  * // Save output - automatically saves to correct path
  * await executor.saveStepOutput(context, data);
- * 
+ *
  * // Complete step - validates file exists and marks as completed
  * await executor.completeStep(context);
  * ```
@@ -107,7 +108,11 @@ export class WorkflowExecutor {
     const step = state.steps.find(s => s.id === stepId);
 
     if (!step) {
-      throw new Error(`Step ${stepId} not found in workflow ${this.jiraId}`);
+      const availableSteps = state.steps.map(s => s.id).join(', ');
+      throw new Error(
+        `Step '${stepId}' not found in workflow ${this.jiraId}.\n` +
+        `Available step IDs: ${availableSteps}`
+      );
     }
 
     // Check dependencies
