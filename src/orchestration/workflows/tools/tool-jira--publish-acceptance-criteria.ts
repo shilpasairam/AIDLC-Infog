@@ -16,10 +16,10 @@ function getWorkspaceRoot(): string {
 }
 
 /**
- * Tool: publish_acceptance_criteria
+ * Tool: jira__publish_acceptance_criteria
  */
 export const tool: Tool = {
-  name: 'publish_acceptance_criteria',
+  name: 'jira__publish_acceptance_criteria',
   description:
     'Publish formatted acceptance criteria to a Jira ticket\'s Acceptance Criteria field as checkboxes. ' +
     'Reads the acceptance criteria from the workflow output file and updates the Jira ticket with a checkbox list.',

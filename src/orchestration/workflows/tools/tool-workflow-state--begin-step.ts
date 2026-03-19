@@ -4,16 +4,16 @@ import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-direc
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
 
 /**
- * Tool: begin_workflow_step
+ * Tool: workflow_state__begin_step
  */
 export const tool: Tool = {
-  name: 'begin_workflow_step',
+  name: 'workflow_state__begin_step',
   description:
     'Begin executing a workflow step. This validates dependencies, marks the step as in_progress, ' +
     'and returns the correct output path where the step result should be saved. ' +
-    'Use this before executing step logic, then use complete_workflow_step when done. ' +
-    'If the step fails, use fail_workflow_step to mark it as failed and stop the workflow. ' +
-    'IMPORTANT: Do NOT fall back to alternative tools if a step fails - always use fail_workflow_step to properly record the failure.',
+    'Use this before executing step logic, then use workflow_state__complete_step when done. ' +
+    'If the step fails, use workflow_state__fail_step to mark it as failed and stop the workflow. ' +
+    'IMPORTANT: Do NOT fall back to alternative tools if a step fails - always use workflow_state__fail_step to properly record the failure.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -54,10 +54,10 @@ export const handler: ToolHandler = async (args) => {
               `Next Steps:\n` +
               `1. Execute your step logic\n` +
               `2. Save the output to: ${stepContext.fullOutputPath}\n` +
-              `3. On success: Call complete_workflow_step with jira_id="${jiraId}" and step_id="${stepId}"\n` +
-              `4. On failure: Call fail_workflow_step with jira_id="${jiraId}", step_id="${stepId}", and error message\n\n` +
+              `3. On success: Call workflow_state__complete_step with jira_id="${jiraId}" and step_id="${stepId}"\n` +
+              `4. On failure: Call workflow_state__fail_step with jira_id="${jiraId}", step_id="${stepId}", and error message\n\n` +
               `⚠️  IMPORTANT: If any tool fails during this step, do NOT fall back to alternative tools. ` +
-              `Use fail_workflow_step to properly record the failure and stop the workflow.`,
+              `Use workflow_state__fail_step to properly record the failure and stop the workflow.`,
       },
     ],
   };

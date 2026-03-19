@@ -52,8 +52,8 @@ export const handler: ToolHandler = async (args, context) => {
               `Next steps:\n` +
               `1. Check the workflow state: ${syncDir}/workflow-state.json\n` +
               `2. Review the README: ${syncDir}/README.md\n` +
-              `3. Use get_workflow_status to see available steps\n` +
-              `4. Use begin_workflow_step to start executing steps\n\n` +
+              `3. Use workflow_state__get_status to see available steps\n` +
+              `4. Use workflow_state__begin_step to start executing steps\n\n` +
               `This workflow will help you:\n` +
               `- Extract Jira ticket information\n` +
               `- Analyze and refine acceptance criteria\n` +

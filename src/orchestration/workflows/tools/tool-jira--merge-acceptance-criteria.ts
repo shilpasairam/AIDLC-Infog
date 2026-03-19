@@ -25,10 +25,10 @@ interface ExistingCriterion {
 }
 
 /**
- * Tool: merge_acceptance_criteria
+ * Tool: jira__merge_acceptance_criteria
  */
 export const tool: Tool = {
-  name: 'merge_acceptance_criteria',
+  name: 'jira__merge_acceptance_criteria',
   description:
     'Merge newly generated acceptance criteria with existing criteria from Jira, preserving manual edits and index numbers. ' +
     'This ensures that any work done manually in Jira is not overwritten.',

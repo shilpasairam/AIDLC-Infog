@@ -6,10 +6,10 @@ import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-s
 import * as path from 'path';
 
 /**
- * Tool: get_workflow_status
+ * Tool: workflow_state__get_status
  */
 export const tool: Tool = {
-  name: 'get_workflow_status',
+  name: 'workflow_state__get_status',
   description:
     'Get the current status of a workflow including progress, completed steps, and pending steps.',
   inputSchema: {
@@ -70,7 +70,7 @@ export const handler: ToolHandler = async (args, context) => {
               (inProgressSteps.length > 0 ? `In Progress:\n${inProgressSteps.join('\n')}\n\n` : '') +
               (pendingSteps.length > 0 ? `Pending Steps:\n${pendingSteps.join('\n')}\n\n` : '') +
               (failedSteps.length > 0 ? `Failed Steps:\n${failedSteps.join('\n')}\n\n` : '') +
-              `\n📋 Available Step IDs (use these exact values with begin_workflow_step):\n` +
+              `\n📋 Available Step IDs (use these exact values with workflow_state__begin_step):\n` +
               allStepIds.map(id => `  - '${id}'`).join('\n') +
               `\n\nFull state: ${path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'workflow-state.json')}`,
       },

@@ -90,19 +90,19 @@ The server provides various tools for workflow automation and ticket management.
 
 ### Jira Integration Tools
 
-- **`get_jira_ticket_recursive`**: Extract complete ticket information including all child tickets and linked issues
-- **`get_jira_ticket`**: Fetch basic information about a single ticket
+- **`jira__get_ticket_recursive`**: Extract complete ticket information including all child tickets and linked issues
+- **`jira__get_ticket`**: Fetch basic information about a single ticket
+- **`jira__merge_acceptance_criteria`**: Merge newly generated criteria with existing Jira content
+- **`jira__publish_acceptance_criteria`**: Publish formatted criteria to Jira tickets
+- **`jira__read_checkbox_verification`**: Read verification status from Jira
 
 ### Orchestration Tools
 
 - **`start_workflow_ac_refinement`**: Start an Acceptance Criteria Refinement workflow for a Jira issue
-- **`get_workflow_status`**: Get the current status and progress of a workflow
-- **`begin_workflow_step`**: Start executing a workflow step
-- **`complete_workflow_step`**: Mark a workflow step as completed
-- **`fail_workflow_step`**: Mark a workflow step as failed
-- **`merge_acceptance_criteria`**: Merge newly generated criteria with existing Jira content
-- **`publish_acceptance_criteria`**: Publish formatted criteria to Jira tickets
-- **`read_checkbox_verification`**: Read verification status from Jira
+- **`workflow_state__get_status`**: Get the current status and progress of a workflow
+- **`workflow_state__begin_step`**: Start executing a workflow step
+- **`workflow_state__complete_step`**: Mark a workflow step as completed
+- **`workflow_state__fail_step`**: Mark a workflow step as failed
 
 For detailed tool documentation, see the [Tools Documentation](src/tools/README.md).
 

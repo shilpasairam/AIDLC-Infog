@@ -2,10 +2,10 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 
 /**
- * Tool: get_jira_ticket
+ * Tool: jira__get_ticket
  */
 export const tool: Tool = {
-  name: 'get_jira_ticket',
+  name: 'jira__get_ticket',
   description:
     'Fetch basic information about a single Jira ticket without recursively fetching children. ' +
     'Use this for quick lookups when you don\'t need the full hierarchy.',

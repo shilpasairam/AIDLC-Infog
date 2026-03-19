@@ -4,10 +4,10 @@ import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflo
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 
 /**
- * Tool: fail_workflow_step
+ * Tool: workflow_state__fail_step
  */
 export const tool: Tool = {
-  name: 'fail_workflow_step',
+  name: 'workflow_state__fail_step',
   description:
     'Mark a workflow step as failed with an error message. This stops the workflow and records the error. ' +
     'Use this when a step encounters an error that prevents it from completing successfully.',

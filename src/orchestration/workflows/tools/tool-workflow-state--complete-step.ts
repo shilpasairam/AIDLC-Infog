@@ -4,14 +4,14 @@ import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-direc
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
 
 /**
- * Tool: complete_workflow_step
+ * Tool: workflow_state__complete_step
  */
 export const tool: Tool = {
-  name: 'complete_workflow_step',
+  name: 'workflow_state__complete_step',
   description:
     'Complete a workflow step. This validates that the output file exists at the correct path, ' +
     'marks the step as completed, and updates workflow progress. ' +
-    'Must be called after begin_workflow_step and after saving the step output.',
+    'Must be called after workflow_state__begin_step and after saving the step output.',
   inputSchema: {
     type: 'object',
     properties: {

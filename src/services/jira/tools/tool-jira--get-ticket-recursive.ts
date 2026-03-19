@@ -2,10 +2,10 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 
 /**
- * Tool: get_jira_ticket_recursive
+ * Tool: jira__get_ticket_recursive
  */
 export const tool: Tool = {
-  name: 'get_jira_ticket_recursive',
+  name: 'jira__get_ticket_recursive',
   description:
     'Get complete information from a Jira ticket including all child tickets recursively. ' +
     'This tool fetches the ticket details, all subtasks, and their children up to a maximum depth. ' +
