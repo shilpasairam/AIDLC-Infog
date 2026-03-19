@@ -1,5 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { JIRA_TOOL_NAMES } from '@/tools/toolnames.js';
 
 /**
  * Tool: jira__read_checkbox_verification
@@ -8,7 +9,7 @@ import { ToolDefinition, ToolHandler } from '@/tools/types.js';
  * are verified based on checkbox states (taskItem with state="DONE")
  */
 export const tool: Tool = {
-  name: 'jira__read_checkbox_verification',
+  name: JIRA_TOOL_NAMES.READ_CHECKBOX_VERIFICATION,
   description:
     'Read checkbox verification status from Jira Acceptance Criteria field (customfield_10118). ' +
     'Parses the field taskList and returns which ACs are verified (checked).',

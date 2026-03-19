@@ -1,5 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { JIRA_TOOL_NAMES } from '@/tools/toolnames.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import {
@@ -19,7 +20,7 @@ function getWorkspaceRoot(): string {
  * Tool: jira__publish_acceptance_criteria
  */
 export const tool: Tool = {
-  name: 'jira__publish_acceptance_criteria',
+  name: JIRA_TOOL_NAMES.PUBLISH_ACCEPTANCE_CRITERIA,
   description:
     'Publish formatted acceptance criteria to a Jira ticket\'s Acceptance Criteria field as checkboxes. ' +
     'Reads the acceptance criteria from the workflow output file and updates the Jira ticket with a checkbox list.',

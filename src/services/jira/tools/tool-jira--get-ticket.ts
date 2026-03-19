@@ -1,5 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { JIRA_TOOL_NAMES } from '@/tools/toolnames.js';
 import { z } from 'zod';
 
 /**
@@ -18,7 +19,7 @@ type JiraGetTicketParams = z.infer<typeof JiraGetTicketParamsSchema>;
  * Tool: jira__get_ticket
  */
 export const tool: Tool = {
-  name: 'jira__get_ticket',
+  name: JIRA_TOOL_NAMES.GET_TICKET,
   description:
     'Fetch basic information about a single Jira ticket without recursively fetching children. ' +
     'Use this for quick lookups when you don\'t need the full hierarchy.',

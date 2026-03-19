@@ -3,14 +3,14 @@ import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { discoverWorkflowType } from '@/orchestration/workflows/domain/workflow-helper.js';
 import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
-import { tool as workflowStateBeginStepTool } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
+import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
 import * as path from 'path';
 
 /**
  * Tool: workflow_state__get_status
  */
 export const tool: Tool = {
-  name: 'workflow_state__get_status',
+  name: WORKFLOW_TOOL_NAMES.WORKFLOW_STATE_GET_STATUS,
   description:
     'Get the current status of a workflow including progress, completed steps, and pending steps.',
   inputSchema: {
@@ -71,7 +71,7 @@ export const handler: ToolHandler = async (args, context) => {
               (inProgressSteps.length > 0 ? `In Progress:\n${inProgressSteps.join('\n')}\n\n` : '') +
               (pendingSteps.length > 0 ? `Pending Steps:\n${pendingSteps.join('\n')}\n\n` : '') +
               (failedSteps.length > 0 ? `Failed Steps:\n${failedSteps.join('\n')}\n\n` : '') +
-              `\n📋 Available Step IDs (use these exact values with ${workflowStateBeginStepTool.name}):\n` +
+              `\n📋 Available Step IDs (use these exact values with ${WORKFLOW_TOOL_NAMES.WORKFLOW_STATE_BEGIN_STEP}):\n` +
               allStepIds.map(id => `  - '${id}'`).join('\n') +
               `\n\nFull state: ${path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'workflow-state.json')}`,
       },

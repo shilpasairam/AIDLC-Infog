@@ -1,5 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { JIRA_TOOL_NAMES } from '@/tools/toolnames.js';
 import { z } from 'zod';
 
 /**
@@ -19,7 +20,7 @@ export type JiraGetTicketRecursiveParams = z.infer<typeof JiraGetTicketRecursive
  * Tool: jira__get_ticket_recursive
  */
 export const tool: Tool = {
-  name: 'jira__get_ticket_recursive',
+  name: JIRA_TOOL_NAMES.GET_TICKET_RECURSIVE,
   description:
     'Get complete information from a Jira ticket including all child tickets recursively. ' +
     'This tool fetches the ticket details, all subtasks, their children up to a maximum depth, ' +

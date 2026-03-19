@@ -2,17 +2,17 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
-import { tool as workflowStateBeginStepTool } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
+import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
 
 /**
  * Tool: workflow_state__complete_step
  */
 export const tool: Tool = {
-  name: 'workflow_state__complete_step',
+  name: WORKFLOW_TOOL_NAMES.WORKFLOW_STATE_COMPLETE_STEP,
   description:
     'Complete a workflow step. This validates that the output file exists at the correct path, ' +
     'marks the step as completed, and updates workflow progress. ' +
-    `Must be called after ${workflowStateBeginStepTool.name} and after saving the step output.`,
+    `Must be called after ${WORKFLOW_TOOL_NAMES.WORKFLOW_STATE_BEGIN_STEP} and after saving the step output.`,
   inputSchema: {
     type: 'object',
     properties: {

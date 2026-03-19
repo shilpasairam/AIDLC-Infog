@@ -1,5 +1,6 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
+import { JIRA_TOOL_NAMES } from '@/tools/toolnames.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { JiraClient } from '@/services/jira/jira-client.js';
@@ -28,7 +29,7 @@ interface ExistingCriterion {
  * Tool: jira__merge_acceptance_criteria
  */
 export const tool: Tool = {
-  name: 'jira__merge_acceptance_criteria',
+  name: JIRA_TOOL_NAMES.MERGE_ACCEPTANCE_CRITERIA,
   description:
     'Merge newly generated acceptance criteria with existing criteria from Jira, preserving manual edits and index numbers. ' +
     'This ensures that any work done manually in Jira is not overwritten.',

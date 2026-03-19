@@ -2,12 +2,13 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
+import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
 
 /**
  * Tool: workflow_state__fail_step
  */
 export const tool: Tool = {
-  name: 'workflow_state__fail_step',
+  name: WORKFLOW_TOOL_NAMES.WORKFLOW_STATE_FAIL_STEP,
   description:
     'Mark a workflow step as failed with an error message. This stops the workflow and records the error. ' +
     'Use this when a step encounters an error that prevents it from completing successfully.',
