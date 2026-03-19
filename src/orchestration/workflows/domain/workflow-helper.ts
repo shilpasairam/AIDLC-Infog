@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { WorkflowExecutor } from '@/workflows/workflow-management/workflow-executor.js';
-import { WorkflowType } from '@/workflows/types/workflow-types.js';
+import { WorkflowExecutor } from '@/orchestration/workflows/domain/workflow-executor.js';
+import { WorkflowType } from '@/orchestration/workflows/types/workflow-types.js';
 
 /**
  * Discovers the workflow type for a given Jira ID by searching the workspace
@@ -16,7 +16,7 @@ export function discoverWorkflowType(workspaceRoot: string, jiraId: string): Wor
   if (!fs.existsSync(workflowsDir)) {
     throw new Error(
       `No workflows directory found at ${workflowsDir}. ` +
-      `Initialize a workflow first using initialize_workflow.`
+      `Initialize a workflow first using the appropriate workflow initialization tool.`
     );
   }
 
@@ -40,7 +40,7 @@ export function discoverWorkflowType(workspaceRoot: string, jiraId: string): Wor
 
   throw new Error(
     `No workflow found for Jira ID ${jiraId}. ` +
-    `Initialize a workflow first using initialize_workflow.`
+    `Initialize a workflow first using the appropriate workflow initialization tool.`
   );
 }
 

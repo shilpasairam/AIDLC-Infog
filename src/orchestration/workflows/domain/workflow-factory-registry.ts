@@ -1,7 +1,7 @@
-import { WorkflowState } from '@/workflows/types/workflow-state.js';
-import { WorkflowType, WORKFLOW_TYPES } from '@/workflows/types/workflow-types.js';
-import { WorkflowFactoryContext } from '@/workflows/types/workflow-factory-context.js';
-import { createAcRefinementWorkflow } from '@/workflows/workflow-factories/ac-refinement-workflow-factory.js';
+import { WorkflowState } from '@/orchestration/workflows/types/workflow-state.js';
+import { WorkflowType, WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
+import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
+import { createAcRefinementWorkflow } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
 
 /**
  * Workflow factory function type

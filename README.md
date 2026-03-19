@@ -93,16 +93,13 @@ The server provides various tools for workflow automation and ticket management.
 - **`get_jira_ticket_recursive`**: Extract complete ticket information including all child tickets and linked issues
 - **`get_jira_ticket`**: Fetch basic information about a single ticket
 
-### Workflow Management Tools
+### Orchestration Tools
 
-- **`initialize_workflow`**: Initialize a new workflow for any Jira issue
+- **`start_workflow_ac_refinement`**: Start an Acceptance Criteria Refinement workflow for a Jira issue
 - **`get_workflow_status`**: Get the current status and progress of a workflow
 - **`begin_workflow_step`**: Start executing a workflow step
 - **`complete_workflow_step`**: Mark a workflow step as completed
 - **`fail_workflow_step`**: Mark a workflow step as failed
-
-### Additional Tools
-
 - **`merge_acceptance_criteria`**: Merge newly generated criteria with existing Jira content
 - **`publish_acceptance_criteria`**: Publish formatted criteria to Jira tickets
 - **`read_checkbox_verification`**: Read verification status from Jira
@@ -118,15 +115,21 @@ For contributors who want to develop or modify the package, see [CONTRIBUTING.md
 ```
 src/
 ├── index.ts                    # MCP server entry point
-├── clients/                    # External service clients
-│   ├── jira-client.ts         # Jira API integration
-│   └── types.ts               # Client type definitions
+├── services/                   # Domain services and external integrations
+│   ├── jira/                  # Jira service
+│   │   ├── jira-client.ts     # Jira API client
+│   │   ├── types.ts           # Jira type definitions
+│   │   └── tools/             # Jira-related tools
+│   └── workflow/              # Workflow service
+│       ├── config/            # Workflow configuration
+│       ├── types/             # Workflow type definitions
+│       ├── schemas.ts         # Workflow schemas
+│       ├── workflow-factories/# Workflow factory functions
+│       └── workflow-management/# Workflow execution logic
+├── orchestration/              # Workflow orchestration
+│   └── tools/                 # Orchestration tools
 ├── tools/                      # MCP tool implementations
-│   ├── jira/                  # Jira-related tools
-│   ├── workflows/             # Workflow management tools
 │   └── index.ts               # Tool registry
-├── workflows/                  # Workflow definitions and management
-│   └── workflow-management/   # Workflow orchestration
 └── config/                     # Configuration management
     └── env-variables.ts       # Environment variable definitions
 ```

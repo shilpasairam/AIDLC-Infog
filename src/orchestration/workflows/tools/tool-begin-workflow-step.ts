@@ -1,7 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
-import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { createWorkflowExecutor } from '@/tools/workflows/workflow-helper.js';
+import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
+import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
 
 /**
  * Tool: begin_workflow_step

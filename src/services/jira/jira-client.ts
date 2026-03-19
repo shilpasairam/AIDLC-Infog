@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
-import { JiraConfig, JiraTicket, ExtractedTicket } from '@/clients/types.js';
+import { JiraConfig, JiraTicket, ExtractedTicket } from '@/services/jira/types.js';
 
 /**
  * Maximum depth for recursive Jira ticket extraction

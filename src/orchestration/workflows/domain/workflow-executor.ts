@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { WorkflowInitializer } from '@/workflows/workflow-management/workflow-initializer.js';
-import { WorkflowType } from '@/workflows/types/workflow-types.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
-import { WorkflowState, WorkflowStep, StepExecutionContext } from '@/workflows/types/workflow-state.js';
+import { WorkflowInitializer } from '@/orchestration/workflows/domain/workflow-initializer.js';
+import { WorkflowType } from '@/orchestration/workflows/types/workflow-types.js';
+import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
+import { WorkflowState, WorkflowStep, StepExecutionContext } from '@/orchestration/workflows/types/workflow-state.js';
 
 // Re-export types for backward compatibility
 export type { WorkflowState, WorkflowStep, StepExecutionContext };
@@ -61,7 +61,7 @@ export class WorkflowExecutor {
 
     if (!state) {
       throw new Error(
-        `No workflow found for ${this.jiraId}. Initialize a workflow first using initialize_workflow.`
+        `No workflow found for ${this.jiraId}. Initialize a workflow first using the appropriate workflow initialization tool.`
       );
     }
 

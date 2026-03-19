@@ -178,15 +178,17 @@ npm run test:ui
 
 See [Workflow Documentation](src/workflows/README.md) for detailed guidance.
 
-### Adding a New Client Integration
+### Adding a New Service Integration
 
-1. Create client in `src/clients/[service-name]-client.ts`
-2. Define types in `src/clients/types.ts`
-3. Create configuration factory if needed
-4. Add environment variables to `src/config/env-variables.ts`
-5. Update `.env.example` with new variables
-6. Add tests for client functionality
-7. Document the integration in README.md
+1. Create service directory in `src/services/[service-name]/`
+2. Create client in `src/services/[service-name]/[service-name]-client.ts`
+3. Define types in `src/services/[service-name]/types.ts`
+4. Create tools in `src/services/[service-name]/tools/`
+5. Create configuration factory if needed
+6. Add environment variables to `src/config/env-variables.ts`
+7. Update `.env.example` with new variables
+8. Add tests for service functionality
+9. Document the integration in README.md
 
 ## Pull Request Process
 
@@ -253,17 +255,29 @@ When requesting features, please include:
 ```
 src/
 ├── index.ts                    # MCP server entry point
-├── clients/                    # External service clients
-│   ├── jira-client.ts         # Jira API integration
-│   └── types.ts               # Client type definitions
-├── tools/                      # MCP tool implementations
-│   ├── jira/                  # Jira-related tools
-│   ├── workflows/             # Workflow management tools
+├── services/                   # External service integrations
+│   └── jira/                  # Jira service
+│       ├── jira-client.ts     # Jira API client
+│       ├── types.ts           # Jira type definitions
+│       └── tools/             # Jira-related tools
+├── orchestration/              # Workflow orchestration
+│   ├── tools/                 # Generic orchestration tools
+│   └── workflows/             # Workflow implementations
+│       ├── domain/            # Workflow domain logic
+│       │   ├── workflow-factory-registry.ts  # Workflow factory registry
+│       │   ├── workflow-initializer.ts       # Workflow initialization
+│       │   └── workflow-executor.ts          # Workflow execution
+│       ├── types/             # Workflow type definitions
+│       ├── schemas.ts         # Workflow schemas
+│       └── ac-refinement/     # AC Refinement workflow
+│           ├── ac-refinement-workflow-factory.ts
+│           └── tools/         # AC Refinement-specific tools
+├── tools/                      # MCP tool registry
 │   └── index.ts               # Tool registry
-├── workflows/                  # Workflow definitions
-│   └── workflow-management/   # Workflow orchestration
-└── config/                     # Configuration management
-    └── env-variables.ts       # Environment variable definitions
+├── config/                     # Configuration management
+│   └── env-variables.ts       # Environment variable definitions
+└── utils/                      # Utility functions
+    └── date-utils.ts          # Date utilities
 ```
 
 ## Resources

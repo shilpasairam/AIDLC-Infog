@@ -5,7 +5,7 @@ import * as path from 'path';
 import {
   PublishInputSchema,
   validateWithContext
-} from '@/workflows/schemas.js';
+} from '@/orchestration/workflows/schemas.js';
 
 function getWorkspaceRoot(): string {
   const workspaceRoot = process.env.WORKSPACE_ROOT;

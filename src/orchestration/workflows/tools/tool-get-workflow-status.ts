@@ -1,8 +1,8 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
-import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { discoverWorkflowType } from '@/tools/workflows/workflow-helper.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
+import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
+import { discoverWorkflowType } from '@/orchestration/workflows/domain/workflow-helper.js';
+import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 import * as path from 'path';
 
 /**
@@ -36,7 +36,7 @@ export const handler: ToolHandler = async (args, context) => {
   const state = context.workflowInitializer.loadWorkflowState(workspaceRoot, workflowType, jiraId);
 
   if (!state) {
-    throw new Error(`No workflow found for ${jiraId}. Initialize a workflow first using initialize_workflow.`);
+    throw new Error(`No workflow found for ${jiraId}. Initialize a workflow first using the appropriate workflow initialization tool.`);
   }
 
   const completedSteps = state.steps

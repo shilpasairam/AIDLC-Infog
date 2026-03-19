@@ -1,7 +1,7 @@
-import { WorkflowState } from '@/workflows/workflow-management/workflow-executor.js';
-import { WORKFLOW_TYPES } from '@/workflows/types/workflow-types.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
-import { WorkflowFactoryContext } from '@/workflows/types/workflow-factory-context.js';
+import { WorkflowState } from '@/orchestration/workflows/domain/workflow-executor.js';
+import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
+import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
+import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
 
 /**
  * Factory function to create an Acceptance Criteria Refinement workflow state

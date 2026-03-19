@@ -1,17 +1,16 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
-import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { createWorkflowExecutor } from '@/tools/workflows/workflow-helper.js';
+import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
+import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 
 /**
- * Tool: complete_workflow_step
+ * Tool: fail_workflow_step
  */
 export const tool: Tool = {
-  name: 'complete_workflow_step',
+  name: 'fail_workflow_step',
   description:
-    'Complete a workflow step. This validates that the output file exists at the correct path, ' +
-    'marks the step as completed, and updates workflow progress. ' +
-    'Must be called after begin_workflow_step and after saving the step output.',
+    'Mark a workflow step as failed with an error message. This stops the workflow and records the error. ' +
+    'Use this when a step encounters an error that prevents it from completing successfully.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -23,41 +22,49 @@ export const tool: Tool = {
         type: 'string',
         description: 'Step ID (e.g., 1_extract_jira, 2_extract_acceptance_criteria)',
       },
+      error: {
+        type: 'string',
+        description: 'Error message describing what went wrong',
+      },
     },
-    required: ['jira_id', 'step_id'],
+    required: ['jira_id', 'step_id', 'error'],
   },
 };
 
 export const handler: ToolHandler = async (args) => {
   const jiraId = args?.jira_id as string;
   const stepId = args?.step_id as string;
+  const error = args?.error as string;
   const workspaceRoot = getWorkspaceRoot();
 
-  if (!jiraId || !stepId) {
-    throw new Error('jira_id and step_id are required');
+  if (!jiraId || !stepId || !error) {
+    throw new Error('jira_id, step_id, and error are required');
   }
 
   const executor = createWorkflowExecutor(workspaceRoot, jiraId);
+  const stepInfo = executor.getStepInfo(stepId);
   const paths = executor.getOutputPath(stepId);
 
-  // Create a minimal context for completeStep
+  // Create a minimal context for failStep
   const stepContext = {
     stepId,
-    stepInfo: executor.getStepInfo(stepId),
+    stepInfo,
     outputPath: paths.relative,
     fullOutputPath: paths.absolute,
     workflowDir: executor['workflowDir'], // Access the workflow directory from executor
   };
 
-  const state = await executor.completeStep(stepContext);
+  const state = await executor.failStep(stepContext, error);
 
   return {
     content: [
       {
         type: 'text',
-        text: `✅ Step completed: ${stepId}\n\n` +
+        text: `❌ Step failed: ${stepId}\n\n` +
+              `Step Name: ${stepInfo.name}\n` +
+              `Error: ${error}\n\n` +
               `Progress: ${state.metadata.progress_percentage}% (${state.metadata.completed_steps}/${state.metadata.total_steps} steps)\n\n` +
-              `Output saved to: ${paths.relative}`,
+              `⚠️  Workflow stopped. Fix the error and retry the step to continue.`,
       },
     ],
   };

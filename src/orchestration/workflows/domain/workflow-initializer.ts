@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { generateWorkflowState } from '@/workflows/config/workflow-factory-registry.js';
-import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
-import { WorkflowType } from '@/workflows/types/workflow-types.js';
+import { generateWorkflowState } from '@/orchestration/workflows/domain/workflow-factory-registry.js';
+import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
+import { WorkflowType } from '@/orchestration/workflows/types/workflow-types.js';
 
 export interface WorkflowConfig {
   jiraId: string;

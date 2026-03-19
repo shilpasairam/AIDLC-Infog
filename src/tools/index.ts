@@ -2,18 +2,18 @@ import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolContext } from '@/tools/types.js';
 
 // Import Jira tool definitions
-import { toolDefinition as getJiraTicketRecursive } from '@/tools/jira/tool-get-jira-ticket-recursive.js';
-import { toolDefinition as getJiraTicket } from '@/tools/jira/tool-get-jira-ticket.js';
+import { toolDefinition as getJiraTicketRecursive } from '@/services/jira/tools/tool-get-jira-ticket-recursive.js';
+import { toolDefinition as getJiraTicket } from '@/services/jira/tools/tool-get-jira-ticket.js';
 
-// Import workflow tool definitions
-import { toolDefinition as initializeWorkflow } from '@/tools/workflows/tool-initialize-workflow.js';
-import { toolDefinition as getWorkflowStatus } from '@/tools/workflows/tool-get-workflow-status.js';
-import { toolDefinition as beginWorkflowStep } from '@/tools/workflows/tool-begin-workflow-step.js';
-import { toolDefinition as completeWorkflowStep } from '@/tools/workflows/tool-complete-workflow-step.js';
-import { toolDefinition as failWorkflowStep } from '@/tools/workflows/tool-fail-workflow-step.js';
-import { toolDefinition as publishAcceptanceCriteria } from '@/tools/workflows/tool-publish-acceptance-criteria.js';
-import { toolDefinition as mergeAcceptanceCriteria } from '@/tools/workflows/tool-merge-acceptance-criteria.js';
-import { toolDefinition as readCheckboxVerification } from '@/tools/workflows/tool-read-checkbox-verification.js';
+// Import orchestration tool definitions
+import { toolDefinition as startWorkflowAcRefinement } from '@/orchestration/workflows/ac-refinement/tools/tool-start-workflow-ac-refinement.js';
+import { toolDefinition as getWorkflowStatus } from '@/orchestration/workflows/tools/tool-get-workflow-status.js';
+import { toolDefinition as beginWorkflowStep } from '@/orchestration/workflows/tools/tool-begin-workflow-step.js';
+import { toolDefinition as completeWorkflowStep } from '@/orchestration/workflows/tools/tool-complete-workflow-step.js';
+import { toolDefinition as failWorkflowStep } from '@/orchestration/workflows/tools/tool-fail-workflow-step.js';
+import { toolDefinition as publishAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-publish-acceptance-criteria.js';
+import { toolDefinition as mergeAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-merge-acceptance-criteria.js';
+import { toolDefinition as readCheckboxVerification } from '@/orchestration/workflows/tools/tool-read-checkbox-verification.js';
 
 /**
  * All available tool definitions
@@ -23,8 +23,8 @@ const allToolDefinitions: ToolDefinition[] = [
   getJiraTicketRecursive,
   getJiraTicket,
 
-  // Workflow tools
-  initializeWorkflow,
+  // Orchestration tools
+  startWorkflowAcRefinement,
   getWorkflowStatus,
   beginWorkflowStep,
   completeWorkflowStep,

@@ -2,17 +2,17 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import * as fs from 'fs';
 import * as path from 'path';
-import { JiraClient } from '@/clients/jira-client.js';
+import { JiraClient } from '@/services/jira/jira-client.js';
 import {
   ExtractedAcceptanceCriteriaSchema,
   MergedAcceptanceCriteriaSchema,
   validateWithContext,
   type AcceptanceCriterion,
   type MergedCriterion
-} from '@/workflows/schemas.js';
+} from '@/orchestration/workflows/schemas.js';
 import { getCurrentTimestamp, createTimestampFromDate } from '@/utils/date-utils.js';
-import { getWorkspaceRoot } from '@/tools/workflows/working-directory-provider.js';
-import { discoverWorkflowType } from '@/tools/workflows/workflow-helper.js';
+import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
+import { discoverWorkflowType } from '@/orchestration/workflows/domain/workflow-helper.js';
 
 interface ExistingCriterion {
   index: number;

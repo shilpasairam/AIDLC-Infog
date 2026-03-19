@@ -1,5 +1,5 @@
-import { WorkflowType } from '@/workflows/types/workflow-types.js';
-import { WorkflowStepDefinition } from '@/workflows/types/workflow-step-definitions.js';
+import { WorkflowType } from '@/orchestration/workflows/types/workflow-types.js';
+import { WorkflowStepDefinition } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 
 /**
  * Workflow step type alias
