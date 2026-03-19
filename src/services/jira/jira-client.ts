@@ -360,25 +360,14 @@ export class JiraClient {
     ticketKey: string,
     acceptanceCriteria: Array<{
       criteria: string;
-      source: string;
       index?: number;
-      createdDate?: string;
-      updatedDate?: string;
       verified?: boolean;
-      author?: string;
     }>
   ): Promise<void> {
     try {
-      // Create taskList items for each AC
+      // Create taskList items for each AC - simple format with just the criteria
       const taskItems = acceptanceCriteria.map((ac, arrayIndex) => {
         const index = ac.index !== undefined ? ac.index : arrayIndex + 1;
-        const sourceTicket = ac.source.match(/([A-Z]+-\d+)/)?.[1] || ac.source;
-        const createdDate = ac.createdDate ? ac.createdDate.split('T')[0] : new Date().toISOString().split('T')[0];
-        const updatedDate = ac.updatedDate ? ac.updatedDate.split('T')[0] : new Date().toISOString().split('T')[0];
-        const author = ac.author || 'Unknown';
-
-        // Format: "AC-1: Criteria text\n📎 Source: BAMC-8902 | 👤 Created by: John on 2025-12-01 | 📅 Updated: 2026-03-18"
-        const metadataLine = `📎 Source: ${sourceTicket} | 👤 Created by: ${author} on ${createdDate} | 📅 Updated: ${updatedDate}`;
 
         return {
           type: 'taskItem',
@@ -391,13 +380,6 @@ export class JiraClient {
               type: 'text',
               text: `AC-${index}: ${ac.criteria}`,
               marks: [{ type: 'strong' }],
-            },
-            {
-              type: 'hardBreak',
-            },
-            {
-              type: 'text',
-              text: metadataLine,
             },
           ],
         };

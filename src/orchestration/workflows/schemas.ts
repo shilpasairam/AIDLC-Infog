@@ -35,30 +35,23 @@ const flexibleDatetime = z.string().transform((val, ctx) => {
 });
 
 /**
- * Schema for a single Acceptance Criterion
- * Used in step 2 (extract) output
+ * Schema for a single Acceptance Criterion (simplified format)
+ * Used in normalized output for publishing
  */
 export const AcceptanceCriterionSchema = z.object({
+  index: z.number()
+    .int('Index must be an integer')
+    .positive('Index must be positive')
+    .optional(),
   criteria: z.string()
     .min(10, 'Acceptance criteria must be at least 10 characters')
     .refine(
       (val) => val.includes('Given') && val.includes('When') && val.includes('Then'),
       'Acceptance criteria must follow Given-When-Then format'
     ),
-  source: z.string()
-    .url('Source must be a valid URL')
-    .refine(
-      (val) => /https:\/\/abrigo\.atlassian\.net\/browse\/[A-Z]+-\d+/.test(val),
-      'Source must be a valid Jira ticket URL'
-    ),
-  createdDate: flexibleDatetime.optional(),
-  updatedDate: flexibleDatetime.optional(),
   verified: z.boolean()
     .optional()
     .default(false),
-  author: z.string()
-    .email('Author must be a valid email address')
-    .optional(),
 });
 
 export type AcceptanceCriterion = z.infer<typeof AcceptanceCriterionSchema>;

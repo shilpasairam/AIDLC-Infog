@@ -50,15 +50,7 @@ export const handler: ToolHandler = async (args, context) => {
     throw new Error(`${stepContext} jira_id and ac_file_path are required`);
   }
 
-  // Validate JIRA_EMAIL is set
-  if (!process.env.JIRA_EMAIL) {
-    throw new Error(`${stepContext} JIRA_EMAIL environment variable is required`);
-  }
-
   try {
-    // Get the current user's Jira email (the person running the workflow)
-    const currentUserEmail = process.env.JIRA_EMAIL;
-
     // Read the acceptance criteria file
     const fullPath = path.join(workspaceRoot, acFilePath);
 
@@ -84,37 +76,27 @@ export const handler: ToolHandler = async (args, context) => {
     // Support both formats: { acceptanceCriteria: [...] } and { mergedCriteria: [...] }
     let acceptanceCriteria;
     if (acData.mergedCriteria && Array.isArray(acData.mergedCriteria)) {
-      // Merged format - extract all fields including author, dates, verified status
+      // Merged format - extract only criteria, index, and verified status
       acceptanceCriteria = acData.mergedCriteria.map((mc: any, idx: number) => {
-        if (!mc.criteria || !mc.source) {
-          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria or source`);
+        if (!mc.criteria) {
+          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria`);
         }
         return {
           criteria: mc.criteria,
-          source: mc.source,
           index: mc.index,
-          createdDate: mc.createdDate,
-          updatedDate: mc.updatedDate,
           verified: mc.verified || false,
-          // Use existing author if present (for verified/existing ACs), otherwise use current user
-          author: mc.author || currentUserEmail,
         };
       });
     } else if (acData.acceptanceCriteria && Array.isArray(acData.acceptanceCriteria)) {
-      // Standard format - these are newly generated ACs, so author is the current user
+      // Standard format - extract only criteria, index, and verified status
       acceptanceCriteria = acData.acceptanceCriteria.map((ac: any, idx: number) => {
-        if (!ac.criteria || !ac.source) {
-          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria or source`);
+        if (!ac.criteria) {
+          throw new Error(`${stepContext} Invalid AC at index ${idx}: missing criteria`);
         }
         return {
           criteria: ac.criteria,
-          source: ac.source,
           index: ac.index,
-          createdDate: ac.createdDate,
-          updatedDate: ac.updatedDate,
           verified: ac.verified || false,
-          // For new ACs, author is always the current user running the workflow
-          author: ac.author || currentUserEmail,
         };
       });
     } else {
@@ -134,10 +116,7 @@ export const handler: ToolHandler = async (args, context) => {
           type: 'text',
           text: `✅ Successfully published ${acceptanceCriteria.length} acceptance criteria to ${jiraId} as checkboxes\n\n` +
                 `Each checkbox includes:\n` +
-                `- AC number and criteria text\n` +
-                `- Source ticket\n` +
-                `- Author and created date\n` +
-                `- Updated date\n` +
+                `- AC number and criteria text (Given-When-Then format)\n` +
                 `- Verification status (checked/unchecked)\n\n` +
                 `The acceptance criteria have been updated in the Acceptance Criteria field (customfield_10118).`,
         },
@@ -157,4 +136,55 @@ export const toolDefinition: ToolDefinition = {
   tool,
   handler,
 };
+
+/**
+ * Parameters for the jira__publish_acceptance_criteria tool
+ */
+export interface JiraPublishAcceptanceCriteriaParams {
+  jira_id: string;
+  ac_file_path: string;
+}
+
+/**
+ * Create an AI prompt for using the jira__publish_acceptance_criteria tool
+ * @param instruction - Custom instruction describing what to do with the tool
+ * @param params - Tool parameters (jira_id, ac_file_path)
+ * @param notes - Optional additional notes or context
+ * @returns Formatted AI prompt string
+ */
+export function createAIPrompt(
+  instruction: string,
+  params: JiraPublishAcceptanceCriteriaParams,
+  notes?: string
+): string {
+  let prompt = `${instruction}
+
+Tool: ${tool.name}
+Parameters:
+  - jira_id: ${params.jira_id}
+  - ac_file_path: ${params.ac_file_path}
+
+Expected Input Format (in the ac_file_path file):
+{
+  "acceptanceCriteria": [
+    {
+      "index": number,
+      "criteria": "Given...When...Then",
+      "verified": boolean (optional, defaults to false)
+    }
+  ]
+}
+
+The tool will:
+1. Read the acceptanceCriteria array from the file
+2. Create simple checkbox items in Jira's customfield_10118 (Acceptance Criteria field)
+3. Each checkbox will display: AC-{index}: {criteria text}
+4. Checkboxes will be checked if verified=true, unchecked otherwise`;
+
+  if (notes) {
+    prompt += `\n\n${notes}`;
+  }
+
+  return prompt;
+}
 

@@ -3,11 +3,11 @@ import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.j
 import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
 import { createAIPrompt as createJiraGetTicketRecursiveAIPrompt } from '@/services/jira/tools/tool-jira--get-ticket-recursive.js';
+import { createAIPrompt as createJiraPublishAcceptanceCriteriaAIPrompt } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
 import { EXTRACT_CODEBASE_CONTEXT_PROMPT } from './prompts/extract-codebase-context-prompt.js';
 import { EXTRACT_DESIGN_CONTEXT_PROMPT } from './prompts/extract-design-context-prompt.js';
 import { EXTRACT_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/extract-acceptance-criteria-prompt.js';
 import { NORMALIZE_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/normalize-acceptance-criteria-prompt.js';
-import { PUBLISH_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/publish-acceptance-criteria-prompt.js';
 
 /**
  * Factory function to create an Acceptance Criteria Refinement workflow state
@@ -73,7 +73,14 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
       {
         id: 'publish_acceptance_criteria',
         name: 'Publish Acceptance Criteria to Jira',
-        aiPrompt: PUBLISH_ACCEPTANCE_CRITERIA_PROMPT,
+        aiPrompt: createJiraPublishAcceptanceCriteriaAIPrompt(
+          `Publish the normalized acceptance criteria to ${jiraId}.`,
+          {
+            jira_id: jiraId,
+            ac_file_path: 'generated/normalized-acceptance-criteria.json'
+          },
+          'After publishing, save a summary of the publish operation to the output file.'
+        ),
         status: WORKFLOW_STEP_STATUS.PENDING,
         output_file: 'generated/publish-result.json',
         depends_on: ['normalize_acceptance_criteria'],

@@ -22,18 +22,11 @@ Transform each acceptance criteria into a standardized format:
    - Ensure proper line breaks between Given/When/Then/And
    - Remove any implementation details or technical jargon
 
-2. **Consolidate sources**:
-   - Combine all source references (Jira, Code, Design) into a single source field
-   - Format: "Jira: [ticket], Code: [reference], Design: [reference]"
-   - If source is only Jira, use the Jira ticket URL
-
-3. **Add metadata**:
+2. **Add required fields**:
    - Index number (sequential, starting from 1)
-   - Created date (current timestamp in ISO 8601 format)
-   - Updated date (same as created date for new ACs)
-   - Verified status (default: false)
+   - Verified status (default: false for all new ACs)
 
-4. **Prioritize and order**:
+3. **Prioritize and order**:
    - Order by: critical → important → nice-to-have
    - Within same priority, order by user journey flow
    - Ensure related ACs are grouped together
@@ -68,21 +61,35 @@ For each normalized AC, include:
 ## Step 5: Create Output File
 Output JSON structure (ready for publishing):
 
+**CRITICAL FORMAT REQUIREMENTS**:
+1. The "acceptanceCriteria" array MUST contain objects with EXACTLY these fields:
+   - index (number) - Sequential number starting from 1
+   - criteria (string) - Given-When-Then formatted text
+   - verified (boolean) - Default false for new ACs
+
+2. DO NOT include: source, createdDate, updatedDate, author - these are not needed
+
+3. Additional metadata should go in the separate "metadata" section for reference only
+
+4. This format is consumed directly by the Jira publishing tool - do NOT deviate from it
+
 {
   "acceptanceCriteria": [
     {
       "index": 1,
-      "criteria": "Given [precondition]\\nWhen [user action]\\nThen [observable behavior]\\nAnd [additional assertion]",
-      "source": "Jira: BAMC-8902, Code: UserService.validate(), Design: Form validation workflow step 2",
-      "sourceUrl": "https://jira.company.com/browse/BAMC-8902",
-      "createdDate": "2026-03-19T10:30:00Z",
-      "updatedDate": "2026-03-19T10:30:00Z",
-      "verified": false,
-      "metadata": {
+      "criteria": "Given a user is on the login page\\nWhen the user enters valid credentials\\nThen the user is redirected to the dashboard\\nAnd a success message is displayed",
+      "verified": false
+    }
+  ],
+  "metadata": {
+    "acDetails": [
+      {
+        "index": 1,
         "originalIndex": 5,
         "category": "validation",
         "priority": "critical",
         "relatedACs": [2, 3],
+        "sourceDetails": "Jira: BAMC-8902, Code: UserService.validate(), Design: Form validation workflow step 2",
         "qualityChecks": {
           "testable": true,
           "behaviorFocused": true,
@@ -91,8 +98,8 @@ Output JSON structure (ready for publishing):
           "atomic": true
         }
       }
-    }
-  ],
+    ]
+  },
   "summary": {
     "totalACs": 25,
     "byCategoryCount": {
@@ -127,11 +134,11 @@ Output JSON structure (ready for publishing):
 Before marking as ready for publishing, verify:
 1. ✅ All ACs have sequential index numbers (1, 2, 3, ...)
 2. ✅ All ACs have valid Given-When-Then format
-3. ✅ All ACs have source information
-4. ✅ All ACs have timestamps
-5. ✅ No duplicate behaviors
-6. ✅ ACs are ordered by priority and user journey
-7. ✅ All quality checks passed or issues documented
+3. ✅ All ACs have verified field (boolean, default false)
+4. ✅ No duplicate behaviors
+5. ✅ ACs are ordered by priority and user journey
+6. ✅ All quality checks passed or issues documented
+7. ✅ Each AC object has EXACTLY these 3 fields: index, criteria, verified
 
 ## Success Criteria
 1. ✅ All ACs normalized to consistent format
