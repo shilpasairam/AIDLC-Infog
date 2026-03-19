@@ -1,33 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { WorkflowInitializer, WorkflowType } from '@/workflows/workflow-init.js';
-import { WorkflowStepDefinition, WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
+import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
+import { WorkflowState, WorkflowStep, StepExecutionContext } from '@/workflows/types/workflow-state.js';
 
-export type WorkflowStep = WorkflowStepDefinition;
-
-export interface WorkflowState {
-  workflow_type: WorkflowType;
-  workflow_id: string;
-  jira_id: string;
-  created_at: string;
-  updated_at: string;
-  config: Record<string, any>;
-  steps: WorkflowStep[];
-  metadata: {
-    total_steps: number;
-    completed_steps: number;
-    pending_steps: number;
-    progress_percentage: number;
-  };
-}
-
-export interface StepExecutionContext {
-  stepId: string;
-  stepInfo: WorkflowStep;
-  outputPath: string;
-  fullOutputPath: string;
-  workflowDir: string;
-}
+// Re-export types for backward compatibility
+export type { WorkflowState, WorkflowStep, StepExecutionContext };
 
 /**
  * WorkflowExecutor enforces the correct execution pattern for workflow steps.
@@ -135,7 +113,7 @@ export class WorkflowExecutor {
     if (step.depends_on && step.depends_on.length > 0) {
       for (const depStepId of step.depends_on) {
         const depStep = state.steps.find(s => s.id === depStepId);
-        if (!depStep || depStep.status !== 'completed') {
+        if (!depStep || depStep.status !== WORKFLOW_STEP_STATUS.COMPLETED) {
           throw new Error(
             `Cannot start step ${stepId}: dependency ${depStepId} is not completed (status: ${depStep?.status || 'not found'})`
           );
@@ -154,7 +132,7 @@ export class WorkflowExecutor {
       this.workflowType,
       this.jiraId,
       stepId,
-      { status: 'in_progress' }
+      { status: WORKFLOW_STEP_STATUS.IN_PROGRESS }
     );
 
     const paths = this.getOutputPath(stepId);
@@ -181,14 +159,14 @@ export class WorkflowExecutor {
     // Recursively reset dependent steps
     for (const depStep of dependentSteps) {
       // Only reset if not already pending
-      if (depStep.status !== 'pending') {
+      if (depStep.status !== WORKFLOW_STEP_STATUS.PENDING) {
         // Reset this step to pending
         this.workflowInitializer.updateWorkflowState(
           this.workspaceRoot,
           this.workflowType,
           this.jiraId,
           depStep.id,
-          { status: 'pending' }
+          { status: WORKFLOW_STEP_STATUS.PENDING }
         );
 
         // Recursively reset steps that depend on this one
@@ -280,7 +258,7 @@ export class WorkflowExecutor {
       this.jiraId,
       stepId,
       {
-        status: 'completed',
+        status: WORKFLOW_STEP_STATUS.COMPLETED,
         completed_at: new Date().toISOString(),
       }
     );
@@ -300,7 +278,7 @@ export class WorkflowExecutor {
       this.jiraId,
       stepId,
       {
-        status: 'failed',
+        status: WORKFLOW_STEP_STATUS.FAILED,
         error,
       }
     );
@@ -368,7 +346,7 @@ export class WorkflowExecutor {
     const state = this.loadState();
 
     for (const step of state.steps) {
-      if (step.status !== 'pending') {
+      if (step.status !== WORKFLOW_STEP_STATUS.PENDING) {
         continue;
       }
 
