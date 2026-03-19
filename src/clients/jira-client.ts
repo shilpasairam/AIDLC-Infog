@@ -1,13 +1,17 @@
 import axios, { AxiosInstance } from 'axios';
 import { JiraConfig, JiraTicket, ExtractedTicket } from '@/clients/types.js';
 
+/**
+ * Maximum depth for recursive Jira ticket extraction
+ * Prevents infinite loops and excessive API calls
+ */
+const MAX_RECURSION_DEPTH = 10;
+
 export class JiraClient {
   private client: AxiosInstance;
-  private maxDepth: number;
   private processedTickets: Set<string> = new Set();
 
   constructor(config: JiraConfig) {
-    this.maxDepth = config.maxDepth;
 
     const auth = Buffer.from(`${config.email}:${config.apiToken}`).toString('base64');
 
@@ -110,8 +114,8 @@ export class JiraClient {
     depth: number = 0
   ): Promise<ExtractedTicket> {
     // Prevent infinite loops
-    if (depth > this.maxDepth) {
-      throw new Error(`Maximum recursion depth (${this.maxDepth}) exceeded`);
+    if (depth > MAX_RECURSION_DEPTH) {
+      throw new Error(`Maximum recursion depth (${MAX_RECURSION_DEPTH}) exceeded`);
     }
 
     // Prevent processing the same ticket twice

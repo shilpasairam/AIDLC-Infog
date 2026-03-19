@@ -8,13 +8,9 @@ import { ENV_VARS, DEFAULT_VALUES } from '@/config/env-variables.js';
  */
 export function createJiraConfigFromEnv(): JiraConfig {
   return {
-    baseUrl: process.env[ENV_VARS.JIRA_BASE_URL]!,
+    baseUrl: process.env[ENV_VARS.JIRA_BASE_URL] || DEFAULT_VALUES.JIRA_BASE_URL,
     email: process.env[ENV_VARS.JIRA_EMAIL]!,
     apiToken: process.env[ENV_VARS.JIRA_API_TOKEN]!,
-    maxDepth: parseInt(
-      process.env[ENV_VARS.MAX_RECURSION_DEPTH] || String(DEFAULT_VALUES.MAX_RECURSION_DEPTH),
-      10
-    ),
   };
 }
 

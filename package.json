@@ -34,7 +34,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abrigo-internal/subin-poc-mcp.git"
+    "url": "https://github.com/abrigo-internal/your-repo-name.git"
   },
   "publishConfig": {
     "registry": "https://artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/",
@@ -55,6 +55,6 @@
     "vitest": "^4.1.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   }
 }
