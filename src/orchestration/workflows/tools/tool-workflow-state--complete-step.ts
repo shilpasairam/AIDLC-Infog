@@ -2,6 +2,7 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
+import { tool as workflowStateBeginStepTool } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
 
 /**
  * Tool: workflow_state__complete_step
@@ -11,7 +12,7 @@ export const tool: Tool = {
   description:
     'Complete a workflow step. This validates that the output file exists at the correct path, ' +
     'marks the step as completed, and updates workflow progress. ' +
-    'Must be called after workflow_state__begin_step and after saving the step output.',
+    `Must be called after ${workflowStateBeginStepTool.name} and after saving the step output.`,
   inputSchema: {
     type: 'object',
     properties: {
@@ -21,7 +22,7 @@ export const tool: Tool = {
       },
       step_id: {
         type: 'string',
-        description: 'Step ID (e.g., 1_extract_jira, 2_extract_acceptance_criteria)',
+        description: 'Step ID',
       },
     },
     required: ['jira_id', 'step_id'],
