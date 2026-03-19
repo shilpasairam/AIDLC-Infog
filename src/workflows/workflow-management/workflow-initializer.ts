@@ -2,13 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { generateWorkflowState } from '@/workflows/config/workflow-factory-registry.js';
 import { WORKFLOW_STEP_STATUS } from '@/workflows/types/workflow-step-definitions.js';
-
-export type WorkflowType = 'ac-refinement';
+import { WorkflowType } from '@/workflows/types/workflow-types.js';
 
 export interface WorkflowConfig {
   jiraId: string;
   workspaceRoot: string;
-  workflowType?: WorkflowType;
+  workflowType: WorkflowType;
   includeLinked?: boolean;
   autoCommit?: boolean;
 }
@@ -25,14 +24,14 @@ export class WorkflowInitializer {
     const {
       jiraId,
       workspaceRoot,
-      workflowType = 'ac-refinement'
+      workflowType
     } = config;
 
     const timestamp = new Date().toISOString();
     const syncDir = path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId);
 
     // Create directory structure
-    this.createDirectoryStructure(syncDir, workflowType);
+    this.createDirectoryStructure(syncDir);
 
     // Generate workflow state from TypeScript template
     const workflowState = generateWorkflowState(workflowType, {
@@ -55,7 +54,7 @@ export class WorkflowInitializer {
   /**
    * Create directory structure for workflow
    */
-  private createDirectoryStructure(syncDir: string, workflowType: WorkflowType): void {
+  private createDirectoryStructure(syncDir: string): void {
     const baseDirs = [
       syncDir,
       path.join(syncDir, 'raw'),
@@ -65,16 +64,8 @@ export class WorkflowInitializer {
       path.join(syncDir, 'generated', 'reports')
     ];
 
-    // Add workflow-specific directories
-    const workflowSpecificDirs: Record<WorkflowType, string[]> = {
-      'ac-refinement': [
-        path.join(syncDir, 'generated', 'ac-improvements')
-      ]
-    };
-
-    const allDirs = [...baseDirs, ...(workflowSpecificDirs[workflowType] || [])];
-
-    allDirs.forEach(dir => {
+    // Create all base directories
+    baseDirs.forEach(dir => {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }

@@ -33,3 +33,8 @@ export function getAvailableWorkflowTypes(): string[] {
   return Object.values(WORKFLOW_TYPES);
 }
 
+/**
+ * Workflow type union derived from WORKFLOW_TYPES constant
+ */
+export type WorkflowType = typeof WORKFLOW_TYPES[keyof typeof WORKFLOW_TYPES];
+

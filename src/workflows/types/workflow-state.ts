@@ -1,4 +1,4 @@
-import { WorkflowType } from '@/workflows/workflow-management/workflow-initializer.js';
+import { WorkflowType } from '@/workflows/types/workflow-types.js';
 import { WorkflowStepDefinition } from '@/workflows/types/workflow-step-definitions.js';
 
 /**

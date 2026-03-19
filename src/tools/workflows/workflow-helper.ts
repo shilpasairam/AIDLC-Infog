@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { WorkflowExecutor } from '@/workflows/workflow-management/workflow-executor.js';
-import { WorkflowType } from '@/workflows/workflow-management/workflow-initializer.js';
+import { WorkflowType } from '@/workflows/types/workflow-types.js';
 
 /**
  * Discovers the workflow type for a given Jira ID by searching the workspace
