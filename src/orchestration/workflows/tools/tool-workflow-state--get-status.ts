@@ -4,6 +4,7 @@ import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-direc
 import { discoverWorkflowType } from '@/orchestration/workflows/domain/workflow-helper.js';
 import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
+import { formatDuration } from '@/utils/date-utils.js';
 import * as path from 'path';
 
 /**
@@ -40,9 +41,15 @@ export const handler: ToolHandler = async (args, context) => {
     throw new Error(`No workflow found for ${jiraId}. Initialize a workflow first using the appropriate workflow initialization tool.`);
   }
 
+  // Helper function to format step duration
+  const formatStepDuration = (step: any): string => {
+    if (!step.created_at || !step.completed_at) return '';
+    return ` (${formatDuration(step.created_at, step.completed_at)})`;
+  };
+
   const completedSteps = state.steps
     .filter((step: any) => step.status === WORKFLOW_STEP_STATUS.COMPLETED)
-    .map((step: any) => `  ✅ Step ID: '${step.id}' - ${step.name}`);
+    .map((step: any) => `  ✅ Step ID: '${step.id}' - ${step.name}${formatStepDuration(step)}`);
 
   const inProgressSteps = state.steps
     .filter((step: any) => step.status === WORKFLOW_STEP_STATUS.IN_PROGRESS)

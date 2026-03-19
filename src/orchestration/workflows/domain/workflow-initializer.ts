@@ -91,7 +91,7 @@ export class WorkflowInitializer {
     workflowType: WorkflowType,
     jiraId: string,
     stepId: string,
-    updates: Partial<{ status: string; completed_at: string; error?: string }>
+    updates: Partial<{ status: string; created_at?: string; updated_at?: string; completed_at?: string; error?: string }>
   ): void {
     const statePath = path.join(workspaceRoot, '.fincrimes-mcp-workflows', workflowType, jiraId, 'workflow-state.json');
     const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
@@ -100,8 +100,10 @@ export class WorkflowInitializer {
     if (step) {
       Object.assign(step, updates);
 
-      // When resetting to pending, remove completed_at and error fields
+      // When resetting to pending, remove timestamp and error fields
       if (updates.status === WORKFLOW_STEP_STATUS.PENDING) {
+        delete step.created_at;
+        delete step.updated_at;
         delete step.completed_at;
         delete step.error;
       }

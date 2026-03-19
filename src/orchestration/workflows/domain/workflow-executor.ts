@@ -132,13 +132,26 @@ export class WorkflowExecutor {
       this.resetDependentSteps(stepId, state);
     }
 
+    const now = new Date().toISOString();
+
     // Mark step as in_progress
+    // Set created_at if this is the first time the step is started
+    const updates: any = {
+      status: WORKFLOW_STEP_STATUS.IN_PROGRESS,
+      updated_at: now,
+    };
+
+    // Only set created_at if it doesn't exist yet
+    if (!step.created_at) {
+      updates.created_at = now;
+    }
+
     this.workflowInitializer.updateWorkflowState(
       this.workspaceRoot,
       this.workflowType,
       this.jiraId,
       stepId,
-      { status: WORKFLOW_STEP_STATUS.IN_PROGRESS }
+      updates
     );
 
     const paths = this.getOutputPath(stepId);
@@ -258,6 +271,7 @@ export class WorkflowExecutor {
     }
 
     // Mark step as completed
+    const now = new Date().toISOString();
     this.workflowInitializer.updateWorkflowState(
       this.workspaceRoot,
       this.workflowType,
@@ -265,7 +279,8 @@ export class WorkflowExecutor {
       stepId,
       {
         status: WORKFLOW_STEP_STATUS.COMPLETED,
-        completed_at: new Date().toISOString(),
+        completed_at: now,
+        updated_at: now,
       }
     );
 
@@ -286,6 +301,7 @@ export class WorkflowExecutor {
       {
         status: WORKFLOW_STEP_STATUS.FAILED,
         error,
+        updated_at: new Date().toISOString(),
       }
     );
 

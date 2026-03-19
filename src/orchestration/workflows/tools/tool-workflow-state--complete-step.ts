@@ -3,6 +3,7 @@ import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { createWorkflowExecutor } from '@/orchestration/workflows/domain/workflow-helper.js';
 import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
+import { formatDuration } from '@/utils/date-utils.js';
 
 /**
  * Tool: workflow_state__complete_step
@@ -52,12 +53,21 @@ export const handler: ToolHandler = async (args) => {
 
   const state = await executor.completeStep(stepContext);
 
+  // Calculate time taken
+  const completedStep = state.steps.find(s => s.id === stepId);
+  let durationText = '';
+
+  if (completedStep?.created_at && completedStep?.completed_at) {
+    const duration = formatDuration(completedStep.created_at, completedStep.completed_at);
+    durationText = `\n⏱️  Time taken: ${duration}`;
+  }
+
   return {
     content: [
       {
         type: 'text',
         text: `✅ Step completed: ${stepId}\n\n` +
-              `Progress: ${state.metadata.progress_percentage}% (${state.metadata.completed_steps}/${state.metadata.total_steps} steps)\n\n` +
+              `Progress: ${state.metadata.progress_percentage}% (${state.metadata.completed_steps}/${state.metadata.total_steps} steps)${durationText}\n\n` +
               `Output saved to: ${paths.relative}`,
       },
     ],

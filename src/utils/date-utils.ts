@@ -137,10 +137,10 @@ export function getReadableDate(isoDate: string): string {
 
 /**
  * Extract just the date portion (YYYY-MM-DD) from an ISO 8601 timestamp
- * 
+ *
  * @param isoDate - ISO 8601 date string
  * @returns Date portion in YYYY-MM-DD format
- * 
+ *
  * @example
  * extractDatePortion("2025-12-01T17:49:20.340Z")
  * // Returns: "2025-12-01"
@@ -151,5 +151,43 @@ export function extractDatePortion(isoDate: string): string {
     throw new Error(`Invalid ISO 8601 date: ${isoDate}`);
   }
   return match[1];
+}
+
+/**
+ * Calculate and format the duration between two ISO 8601 timestamps
+ *
+ * @param startDate - Start time in ISO 8601 format
+ * @param endDate - End time in ISO 8601 format
+ * @returns Human-readable duration string (e.g., "2h 15m 30s", "5m 20s", "45s")
+ *
+ * @example
+ * formatDuration("2025-12-01T10:00:00.000Z", "2025-12-01T12:15:30.000Z")
+ * // Returns: "2h 15m 30s"
+ *
+ * formatDuration("2025-12-01T10:00:00.000Z", "2025-12-01T10:05:20.000Z")
+ * // Returns: "5m 20s"
+ *
+ * formatDuration("2025-12-01T10:00:00.000Z", "2025-12-01T10:00:45.000Z")
+ * // Returns: "45s"
+ */
+export function formatDuration(startDate: string, endDate: string): string {
+  const startTime = new Date(startDate).getTime();
+  const endTime = new Date(endDate).getTime();
+  const durationMs = endTime - startTime;
+
+  const seconds = Math.floor(durationMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+
+  if (hours > 0) {
+    const remainingMinutes = minutes % 60;
+    const remainingSeconds = seconds % 60;
+    return `${hours}h ${remainingMinutes}m ${remainingSeconds}s`;
+  } else if (minutes > 0) {
+    const remainingSeconds = seconds % 60;
+    return `${minutes}m ${remainingSeconds}s`;
+  } else {
+    return `${seconds}s`;
+  }
 }
 

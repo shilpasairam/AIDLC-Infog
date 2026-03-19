@@ -36,6 +36,8 @@ export interface WorkflowStepDefinition {
   status: WorkflowStepStatus;
   output_file: string;
   depends_on?: string[];
+  created_at?: string;
+  updated_at?: string;
   completed_at?: string;
   error?: string;
 }
