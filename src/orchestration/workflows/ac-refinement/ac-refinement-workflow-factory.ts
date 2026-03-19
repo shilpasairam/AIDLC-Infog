@@ -2,6 +2,7 @@ import { WorkflowState } from '@/orchestration/workflows/domain/workflow-executo
 import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
 import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
+import { createAIPrompt as createJiraGetTicketRecursiveAIPrompt } from '@/services/jira/tools/tool-jira--get-ticket-recursive.js';
 
 /**
  * Factory function to create an Acceptance Criteria Refinement workflow state
@@ -22,16 +23,20 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
     },
     steps: [
       {
-        id: 'extract_jira',
+        id: 'extract_jira_context',
         name: 'Extract Data From Jira',
-        description: `Extract complete information from ${jiraId} and all children`,
+        aiPrompt: createJiraGetTicketRecursiveAIPrompt(
+          `Extract complete information from ${jiraId} and all children recursively.`,
+          { jira_id: jiraId, format: 'json' },
+          'Save the output to the specified file path.'
+        ),
         status: WORKFLOW_STEP_STATUS.PENDING,
-        output_file: `raw/${jiraId}.json`,
+        output_file: 'raw/jira-context.json',
       },
       {
         id: 'extract_acceptance_criteria',
         name: 'Build Acceptance Criteria',
-        description:
+        aiPrompt:
           'Parse and extract acceptance criteria from all tickets, then convert each to Given-When-Then format.\n\n' +
           'Format:\n' +
           'Given [initial context]\n' +
@@ -49,12 +54,12 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
           "The 'author' field should be the email of the person running the workflow (from JIRA_EMAIL environment variable).",
         status: WORKFLOW_STEP_STATUS.PENDING,
         output_file: 'analysis/acceptance-criteria.json',
-        depends_on: ['extract_jira'],
+        depends_on: ['extract_jira_context'],
       },
       {
         id: 'merge_acceptance_criteria',
         name: 'Merge with Existing Acceptance Criteria',
-        description:
+        aiPrompt:
           'Fetch current acceptance criteria from Jira and intelligently merge with newly generated criteria.\n\n' +
           'Merge Strategy:\n' +
           '1. Fetch existing ACs from Jira (customfield_10118)\n' +
@@ -73,7 +78,7 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
       {
         id: 'publish_acceptance_criteria',
         name: 'Publish Acceptance Criteria to Jira',
-        description:
+        aiPrompt:
           "Publish the merged acceptance criteria back to the Jira ticket's Acceptance Criteria field in table format.\n\n" +
           'The table will have 6 columns:\n' +
           '- # (Index number)\n' +

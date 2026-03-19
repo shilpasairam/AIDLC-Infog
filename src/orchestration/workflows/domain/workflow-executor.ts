@@ -16,7 +16,7 @@ export type { WorkflowState, WorkflowStep, StepExecutionContext };
  * const executor = new WorkflowExecutor(workspaceRoot, workflowType, jiraId);
  *
  * // Begin a step - automatically marks as in_progress and returns output path
- * // Use the exact step ID from the workflow definition (e.g., 'extract_jira', 'process_data')
+ * // Use the exact step ID from the workflow definition
  * const context = await executor.beginStep(stepId);
  *
  * // Execute your logic

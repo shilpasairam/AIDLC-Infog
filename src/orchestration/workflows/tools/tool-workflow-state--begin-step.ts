@@ -25,7 +25,7 @@ export const tool: Tool = {
       },
       step_id: {
         type: 'string',
-        description: 'Step ID (e.g., extract_jira, extract_acceptance_criteria)',
+        description: 'Step ID',
       },
     },
     required: ['jira_id', 'step_id'],
