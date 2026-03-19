@@ -7,9 +7,9 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import dotenv from 'dotenv';
-import { JiraClient } from '@/clients/jira-client.js';
-import { createJiraConfigFromEnv } from '@/clients/jira-client-config-factory.js';
-import { WorkflowInitializer } from '@/workflows/workflow-init.js';
+import { JiraClient } from '@/services/jira/jira-client.js';
+import { createJiraConfigFromEnv } from '@/services/jira/jira-client-config-factory.js';
+import { WorkflowInitializer } from '@/orchestration/workflows/domain/workflow-initializer.js';
 import { getAllTools, executeTool, ToolContext } from '@/tools/index.js';
 import { REQUIRED_ENV_VARS } from '@/config/env-variables.js';
 

@@ -1,6 +1,6 @@
 {
   "name": "@abrigo/fincrimes-mcp-workflows",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "FinCrimes MCP Workflows - MCP server for Jira ticket extraction and workflow automation",
   "type": "module",
   "main": "dist/index.js",
@@ -13,7 +13,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc && tsc-alias && node scripts/copy-templates.js",
+    "build": "tsc && tsc-alias",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "test": "vitest run",
@@ -34,7 +34,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abrigo-internal/subin-poc-mcp.git"
+    "url": "https://github.com/abrigo-internal/your-repo-name.git"
   },
   "publishConfig": {
     "registry": "https://artifactory.abrigo.com/artifactory/api/npm/npm-fincrimes-dev-virtual/",
@@ -55,6 +55,6 @@
     "vitest": "^4.1.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   }
 }
