@@ -6,6 +6,7 @@ import { createAIPrompt as createJiraGetTicketRecursiveAIPrompt } from '@/servic
 import { EXTRACT_CODEBASE_CONTEXT_PROMPT } from './prompts/extract-codebase-context-prompt.js';
 import { EXTRACT_DESIGN_CONTEXT_PROMPT } from './prompts/extract-design-context-prompt.js';
 import { EXTRACT_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/extract-acceptance-criteria-prompt.js';
+import { NORMALIZE_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/normalize-acceptance-criteria-prompt.js';
 import { PUBLISH_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/publish-acceptance-criteria-prompt.js';
 
 /**
@@ -62,18 +63,26 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
         depends_on: ['extract_jira_context', 'extract_codebase_context', 'extract_design_context'],
       },
       {
+        id: 'normalize_acceptance_criteria',
+        name: 'Normalize Acceptance Criteria',
+        aiPrompt: NORMALIZE_ACCEPTANCE_CRITERIA_PROMPT,
+        status: WORKFLOW_STEP_STATUS.PENDING,
+        output_file: 'generated/normalized-acceptance-criteria.json',
+        depends_on: ['extract_acceptance_criteria'],
+      },
+      {
         id: 'publish_acceptance_criteria',
         name: 'Publish Acceptance Criteria to Jira',
         aiPrompt: PUBLISH_ACCEPTANCE_CRITERIA_PROMPT,
         status: WORKFLOW_STEP_STATUS.PENDING,
         output_file: 'generated/publish-result.json',
-        depends_on: ['extract_acceptance_criteria'],
+        depends_on: ['normalize_acceptance_criteria'],
       },
     ],
     metadata: {
-      total_steps: 5,
+      total_steps: 6,
       completed_steps: 0,
-      pending_steps: 5,
+      pending_steps: 6,
       progress_percentage: 0,
     },
   };
