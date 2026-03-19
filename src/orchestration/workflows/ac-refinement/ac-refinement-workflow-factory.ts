@@ -23,14 +23,14 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
     steps: [
       {
         id: 'extract_jira',
-        name: 'Extract Jira Ticket Data',
+        name: 'Extract Data From Jira',
         description: `Extract complete information from ${jiraId} and all children`,
         status: WORKFLOW_STEP_STATUS.PENDING,
         output_file: `raw/${jiraId}.json`,
       },
       {
         id: 'extract_acceptance_criteria',
-        name: 'Extract and Format Acceptance Criteria',
+        name: 'Build Acceptance Criteria',
         description:
           'Parse and extract acceptance criteria from all tickets, then convert each to Given-When-Then format.\n\n' +
           'Format:\n' +

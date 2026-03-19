@@ -2,6 +2,7 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
+import { createAcRefinementWorkflow } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
 
 /**
  * Tool: start_workflow_ac_refinement
@@ -42,6 +43,18 @@ export const handler: ToolHandler = async (args, context) => {
     workflowType: WORKFLOW_TYPES.AC_REFINEMENT,
   });
 
+  // Generate workflow state to extract step names dynamically
+  const workflowState = createAcRefinementWorkflow({
+    jiraId,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+
+  // Build the step list dynamically from the workflow factory
+  const stepList = workflowState.steps
+    .map(step => `- ${step.name}`)
+    .join('\n');
+
   return {
     content: [
       {
@@ -51,13 +64,10 @@ export const handler: ToolHandler = async (args, context) => {
               `Location: ${syncDir}\n\n` +
               `Next steps:\n` +
               `1. Check the workflow state: ${syncDir}/workflow-state.json\n` +
-              `2. Review the README: ${syncDir}/README.md\n` +
-              `3. Use workflow_state__get_status to see available steps\n` +
-              `4. Use workflow_state__begin_step to start executing steps\n\n` +
+              `2. Use workflow_state__get_status to see available steps\n` +
+              `3. Use workflow_state__begin_step to start executing steps\n\n` +
               `This workflow will help you:\n` +
-              `- Extract Jira ticket information\n` +
-              `- Analyze and refine acceptance criteria\n` +
-              `- Publish improved criteria back to Jira`,
+              stepList,
       },
     ],
   };
