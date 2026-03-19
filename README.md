@@ -94,7 +94,6 @@ The server provides various tools for workflow automation and ticket management.
 - **`jira__get_ticket`**: Fetch basic information about a single ticket
 - **`jira__merge_acceptance_criteria`**: Merge newly generated criteria with existing Jira content
 - **`jira__publish_acceptance_criteria`**: Publish formatted criteria to Jira tickets
-- **`jira__read_checkbox_verification`**: Read verification status from Jira
 
 ### Orchestration Tools
 

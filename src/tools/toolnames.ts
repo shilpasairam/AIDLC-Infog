@@ -12,7 +12,6 @@ export const JIRA_TOOL_NAMES = {
   GET_TICKET: 'jira__get_ticket',
   GET_TICKET_RECURSIVE: 'jira__get_ticket_recursive',
   PUBLISH_ACCEPTANCE_CRITERIA: 'jira__publish_acceptance_criteria',
-  READ_CHECKBOX_VERIFICATION: 'jira__read_checkbox_verification',
 } as const;
 
 /**

@@ -4,6 +4,7 @@ import { ToolDefinition, ToolContext } from '@/tools/types.js';
 // Import Jira tool definitions
 import { toolDefinition as jiraGetTicketRecursive } from '@/services/jira/tools/tool-jira--get-ticket-recursive.js';
 import { toolDefinition as jiraGetTicket } from '@/services/jira/tools/tool-jira--get-ticket.js';
+import { toolDefinition as jiraPublishAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
 
 // Import orchestration tool definitions
 import { toolDefinition as startWorkflowAcRefinement } from '@/orchestration/workflows/ac-refinement/tools/tool-start-workflow-ac-refinement.js';
@@ -11,8 +12,6 @@ import { toolDefinition as workflowStateGetStatus } from '@/orchestration/workfl
 import { toolDefinition as workflowStateBeginStep } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
 import { toolDefinition as workflowStateCompleteStep } from '@/orchestration/workflows/tools/tool-workflow-state--complete-step.js';
 import { toolDefinition as workflowStateFailStep } from '@/orchestration/workflows/tools/tool-workflow-state--fail-step.js';
-import { toolDefinition as jiraPublishAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
-import { toolDefinition as jiraReadCheckboxVerification } from '@/orchestration/workflows/tools/tool-jira--read-checkbox-verification.js';
 
 /**
  * All available tool definitions
@@ -29,7 +28,6 @@ const allToolDefinitions: ToolDefinition[] = [
   workflowStateCompleteStep,
   workflowStateFailStep,
   jiraPublishAcceptanceCriteria,
-  jiraReadCheckboxVerification,
 ];
 
 /**
