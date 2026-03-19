@@ -28,7 +28,11 @@ export type WorkflowStepStatus = typeof WORKFLOW_STEP_STATUS[keyof typeof WORKFL
 export interface WorkflowStepDefinition {
   id: string;
   name: string;
-  description: string;
+  /**
+   * AI prompt that instructs the AI agent on how to execute this step.
+   * Should include detailed instructions, expected output format, and examples.
+   */
+  aiPrompt: string;
   status: WorkflowStepStatus;
   output_file: string;
   depends_on?: string[];

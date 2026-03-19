@@ -3,6 +3,8 @@ import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
 import { createAcRefinementWorkflow } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
+import { tool as workflowStateGetStatusTool } from '@/orchestration/workflows/tools/tool-workflow-state--get-status.js';
+import { tool as workflowStateBeginStepTool } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
 
 /**
  * Tool: start_workflow_ac_refinement
@@ -55,6 +57,11 @@ export const handler: ToolHandler = async (args, context) => {
     .map(step => `- ${step.name}`)
     .join('\n');
 
+  // Build the available step IDs list
+  const stepIdsList = workflowState.steps
+    .map(step => `  - '${step.id}' (${step.name})`)
+    .join('\n');
+
   return {
     content: [
       {
@@ -64,10 +71,12 @@ export const handler: ToolHandler = async (args, context) => {
               `Location: ${syncDir}\n\n` +
               `Next steps:\n` +
               `1. Check the workflow state: ${syncDir}/workflow-state.json\n` +
-              `2. Use workflow_state__get_status to see available steps\n` +
-              `3. Use workflow_state__begin_step to start executing steps\n\n` +
+              `2. Use ${workflowStateGetStatusTool.name} to see available steps\n` +
+              `3. Use ${workflowStateBeginStepTool.name} to start executing steps\n\n` +
               `This workflow will help you:\n` +
-              stepList,
+              stepList + '\n\n' +
+              `📋 Available Step IDs (use these exact values with ${workflowStateBeginStepTool.name}):\n` +
+              stepIdsList,
       },
     ],
   };

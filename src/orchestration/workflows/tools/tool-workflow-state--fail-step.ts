@@ -20,7 +20,7 @@ export const tool: Tool = {
       },
       step_id: {
         type: 'string',
-        description: 'Step ID (e.g., 1_extract_jira, 2_extract_acceptance_criteria)',
+        description: 'Step ID',
       },
       error: {
         type: 'string',
