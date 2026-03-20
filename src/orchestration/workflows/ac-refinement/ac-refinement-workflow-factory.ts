@@ -2,6 +2,7 @@ import { WorkflowState } from '@/orchestration/workflows/domain/workflow-executo
 import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
 import { WORKFLOW_STEP_STATUS } from '@/orchestration/workflows/types/workflow-step-definitions.js';
 import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
+import { buildWorkflowState } from '@/orchestration/workflows/domain/workflow-state-builder.js';
 import { createAIPrompt as createJiraGetTicketRecursiveAIPrompt } from '@/services/jira/tools/tool-jira--get-ticket-recursive.js';
 import { createAIPrompt as createJiraPublishAcceptanceCriteriaAIPrompt } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
 import { EXTRACT_CODEBASE_CONTEXT_PROMPT } from './prompts/extract-codebase-context-prompt.js';
@@ -12,20 +13,12 @@ import { NORMALIZE_ACCEPTANCE_CRITERIA_PROMPT } from './prompts/normalize-accept
 /**
  * Factory function to create an Acceptance Criteria Refinement workflow state
  */
-export function createAcRefinementWorkflow(context: WorkflowFactoryContext): WorkflowState {
-  const { jiraId, createdAt, updatedAt } = context;
-  const workflowType = WORKFLOW_TYPES.AC_REFINEMENT;
-  const workflowId = `${jiraId.toLowerCase()}-${workflowType}`;
+export function createWorkflowState(context: WorkflowFactoryContext): WorkflowState {
+  const { jiraId } = context;
 
-  return {
-    workflow_type: workflowType,
-    workflow_id: workflowId,
-    jira_id: jiraId,
-    created_at: createdAt,
-    updated_at: updatedAt,
-    config: {
-      jira_id: jiraId,
-    },
+  return buildWorkflowState({
+    context,
+    workflowType: WORKFLOW_TYPES.AC_REFINEMENT,
     steps: [
       {
         id: 'extract_jira_context',
@@ -86,12 +79,6 @@ export function createAcRefinementWorkflow(context: WorkflowFactoryContext): Wor
         depends_on: ['normalize_acceptance_criteria'],
       },
     ],
-    metadata: {
-      total_steps: 6,
-      completed_steps: 0,
-      pending_steps: 6,
-      progress_percentage: 0,
-    },
-  };
+  });
 }
 

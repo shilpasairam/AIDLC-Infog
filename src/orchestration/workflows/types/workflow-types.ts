@@ -17,6 +17,11 @@ export const WORKFLOW_TYPES = {
    * Analyzes and improves acceptance criteria for Jira issues
    */
   AC_REFINEMENT: 'ac-refinement',
+  /**
+   * Test Cases Generation workflow
+   * 5-phase testing workflow: Requirements Extraction, Functional Analysis, Test Case Creation, Test Coverage Analysis, Publish Results
+   */
+  TEST_CASES_GENERATION: 'test-cases-generation',
 } as const;
 
 /**

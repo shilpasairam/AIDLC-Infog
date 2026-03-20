@@ -1,6 +1,6 @@
 {
   "name": "@abrigo/fincrimes-mcp-workflows",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "FinCrimes MCP Workflows - MCP server for Jira ticket extraction and workflow automation",
   "type": "module",
   "main": "dist/index.js",
@@ -44,6 +44,7 @@
     "@modelcontextprotocol/sdk": "^1.27.1",
     "axios": "^1.6.0",
     "dotenv": "^16.4.0",
+    "form-data": "^4.0.5",
     "zod": "^4.3.6"
   },
   "devDependencies": {

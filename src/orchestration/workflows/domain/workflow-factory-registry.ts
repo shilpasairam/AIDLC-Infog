@@ -1,7 +1,8 @@
 import { WorkflowState } from '@/orchestration/workflows/types/workflow-state.js';
 import { WorkflowType, WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
 import { WorkflowFactoryContext } from '@/orchestration/workflows/types/workflow-factory-context.js';
-import { createAcRefinementWorkflow } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
+import { createWorkflowState as createAcRefinementWorkflowState } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
+import { createWorkflowState as createTestCasesGenerationWorkflowState } from '@/orchestration/workflows/test-cases-generation/test-cases-generation-workflow-factory.js';
 
 /**
  * Workflow factory function type
@@ -14,7 +15,8 @@ export type WorkflowFactory = (context: WorkflowFactoryContext) => WorkflowState
  * Maps workflow type to its factory function
  */
 const WORKFLOW_FACTORY_REGISTRY: Record<string, WorkflowFactory> = {
-  [WORKFLOW_TYPES.AC_REFINEMENT]: createAcRefinementWorkflow,
+  [WORKFLOW_TYPES.AC_REFINEMENT]: createAcRefinementWorkflowState,
+  [WORKFLOW_TYPES.TEST_CASES_GENERATION]: createTestCasesGenerationWorkflowState,
 };
 
 /**
