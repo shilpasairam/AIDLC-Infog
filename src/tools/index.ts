@@ -5,9 +5,12 @@ import { ToolDefinition, ToolContext } from '@/tools/types.js';
 import { toolDefinition as jiraGetTicketRecursive } from '@/services/jira/tools/tool-jira--get-ticket-recursive.js';
 import { toolDefinition as jiraGetTicket } from '@/services/jira/tools/tool-jira--get-ticket.js';
 import { toolDefinition as jiraPublishAcceptanceCriteria } from '@/orchestration/workflows/tools/tool-jira--publish-acceptance-criteria.js';
+import { toolDefinition as jiraGetAcceptanceCriteriaList } from '@/services/jira/tools/tool-jira--get-acceptance-criteria-list.js';
+import { toolDefinition as jiraUploadFile } from '@/services/jira/tools/tool-jira--upload-file.js';
 
 // Import orchestration tool definitions
 import { toolDefinition as startWorkflowAcRefinement } from '@/orchestration/workflows/ac-refinement/tools/tool-start-workflow-ac-refinement.js';
+import { toolDefinition as startWorkflowTestCasesGeneration } from '@/orchestration/workflows/test-cases-generation/tools/tool-start-workflow-test-cases-generation.js';
 import { toolDefinition as workflowStateGetStatus } from '@/orchestration/workflows/tools/tool-workflow-state--get-status.js';
 import { toolDefinition as workflowStateBeginStep } from '@/orchestration/workflows/tools/tool-workflow-state--begin-step.js';
 import { toolDefinition as workflowStateCompleteStep } from '@/orchestration/workflows/tools/tool-workflow-state--complete-step.js';
@@ -20,14 +23,17 @@ const allToolDefinitions: ToolDefinition[] = [
   // Jira tools
   jiraGetTicketRecursive,
   jiraGetTicket,
+  jiraPublishAcceptanceCriteria,
+  jiraGetAcceptanceCriteriaList,
+  jiraUploadFile,
 
   // Orchestration tools
   startWorkflowAcRefinement,
+  startWorkflowTestCasesGeneration,
   workflowStateGetStatus,
   workflowStateBeginStep,
   workflowStateCompleteStep,
   workflowStateFailStep,
-  jiraPublishAcceptanceCriteria,
 ];
 
 /**

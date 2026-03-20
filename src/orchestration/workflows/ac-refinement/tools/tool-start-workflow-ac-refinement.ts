@@ -2,7 +2,7 @@ import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { ToolDefinition, ToolHandler } from '@/tools/types.js';
 import { getWorkspaceRoot } from '@/orchestration/workflows/domain/working-directory-provider.js';
 import { WORKFLOW_TYPES } from '@/orchestration/workflows/types/workflow-types.js';
-import { createAcRefinementWorkflow } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
+import { createWorkflowState } from '@/orchestration/workflows/ac-refinement/ac-refinement-workflow-factory.js';
 import { WORKFLOW_TOOL_NAMES } from '@/tools/toolnames.js';
 
 /**
@@ -45,7 +45,7 @@ export const handler: ToolHandler = async (args, context) => {
   });
 
   // Generate workflow state to extract step names dynamically
-  const workflowState = createAcRefinementWorkflow({
+  const workflowState = createWorkflowState({
     jiraId,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

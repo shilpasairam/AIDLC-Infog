@@ -1,4 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
+import FormData from 'form-data';
+import * as fs from 'fs';
+import * as path from 'path';
 import { JiraConfig, JiraTicket, ExtractedTicket } from '@/services/jira/types.js';
 
 /**
@@ -485,6 +488,81 @@ export class JiraClient {
     }
 
     return output;
+  }
+
+  /**
+   * Upload a file attachment to a Jira ticket
+   * @param ticketKey - The Jira ticket key (e.g., BAMC-8902)
+   * @param filePath - Absolute path to the file to upload
+   * @returns Attachment metadata from Jira
+   */
+  async uploadAttachment(ticketKey: string, filePath: string): Promise<any> {
+    try {
+      // Verify file exists
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`File not found: ${filePath}`);
+      }
+
+      // Get file stats
+      const stats = fs.statSync(filePath);
+      if (!stats.isFile()) {
+        throw new Error(`Path is not a file: ${filePath}`);
+      }
+
+      // Create form data
+      const form = new FormData();
+      const fileStream = fs.createReadStream(filePath);
+      const originalFileName = path.basename(filePath);
+
+      // Add timestamp to filename: filename-2024-01-26_10-30-45.ext
+      const timestamp = new Date().toISOString()
+        .replace(/:/g, '-')
+        .replace(/\..+/, '')
+        .replace('T', '_');
+      const ext = path.extname(originalFileName);
+      const nameWithoutExt = path.basename(originalFileName, ext);
+      const fileName = `${nameWithoutExt}-${timestamp}${ext}`;
+
+      form.append('file', fileStream, {
+        filename: fileName,
+        contentType: 'application/octet-stream',
+      });
+
+      // Get the auth header from the existing client
+      const authHeader = this.client.defaults.headers['Authorization'];
+
+      // Upload the file using multipart/form-data
+      const response = await axios.post(
+        `${this.client.defaults.baseURL}/issue/${ticketKey}/attachments`,
+        form,
+        {
+          headers: {
+            'Authorization': authHeader,
+            'X-Atlassian-Token': 'no-check', // Required for Jira file uploads
+            ...form.getHeaders(),
+          },
+          maxContentLength: Infinity,
+          maxBodyLength: Infinity,
+        }
+      );
+
+      return response.data;
+    } catch (error: any) {
+      // Provide detailed error information
+      const statusCode = error.response?.status;
+      const statusText = error.response?.statusText;
+      const errorData = error.response?.data;
+
+      let errorMessage = `Failed to upload attachment to ${ticketKey}: ${error.message}`;
+      if (statusCode) {
+        errorMessage += ` (HTTP ${statusCode}${statusText ? ' ' + statusText : ''})`;
+      }
+      if (errorData) {
+        errorMessage += `\nResponse: ${JSON.stringify(errorData, null, 2)}`;
+      }
+
+      throw new Error(errorMessage);
+    }
   }
 }
 
